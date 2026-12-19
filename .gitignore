@@ -1,3 +1,4 @@
 node_modules/
-/NaolibGo.js
-/NaolibGo.scriptable
+/build/
+NaolibGo.js
+NaolibGo.scriptable

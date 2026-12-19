@@ -1,6 +1,6 @@
 // Variables used by Scriptable.
 // These must be at the very top of the file. Do not edit.
-// icon-color: green; icon-glyph: sf:wand.and.stars;
+// icon-color: green; icon-glyph: sf:bus.fill;
 /*
 MIT License
 
@@ -176,7 +176,7 @@ if(!config.runsInWidget){
   const trajet=selection
   const action=!trajet ? 2 : raccourci==="suivi" ? 1 : raccourci==="horaires" ? 0 : await choix(profil+"\n"+trajet.line+" · "+trajet.name+" → "+trajet.dest,[
     "Voir les horaires","Suivre la ligne en direct","Changer de trajet","Changer la couleur","Abréger l’arrêt et le sens",
-    "Toucher du petit widget et de l’écran verrouillé"
+    "Toucher du petit widget et de l’écran verrouillé","En savoir plus · info trafic"
   ])
   afficher=action>=0 && action!==1
   try{
@@ -184,6 +184,7 @@ if(!config.runsInWidget){
     else if(action===2)await modifier()
     else if(action===3)await changerFond()
     else if(action===4 && trajet)await renommer(trajet)
+    else if(action===6 && trajet)await Safari.open("https://nantes-mobilite.fr/info-trafic?ligne="+encodeURIComponent(trajet.line))
     else if(action===5){
       const option=await choix("Pour retrouver ce menu, ajoute |menu à la fin du paramètre du widget.",[
         "Ouvrir le menu"+(!direct?" ✓":""),
@@ -194,7 +195,7 @@ if(!config.runsInWidget){
     }
   }catch(e){
     const a=new Alert()
-    a.title=["","Suivi indisponible","Trajet inchangé","Couleur inchangée","Nom inchangé","Action inchangée"][action]
+    a.title=["","Suivi indisponible","Trajet inchangé","Couleur inchangée","Nom inchangé","Action inchangée","Action indisponible"][action]
     a.message=String(e)
     a.addAction("OK")
     await a.presentAlert()
@@ -261,7 +262,14 @@ if(!trajet){
     ligne("choisir le trajet",14)
   }
 } else {
-const titre=trajet.line+" → "+trajet.dest
+let incident=false
+try{
+  const r=new Request("https://nantes-mobilite.fr/api_map_alerts.php")
+  r.timeoutInterval=8
+  const data: { alerts?: { lines?: string[]; ended?: boolean }[] }=await r.loadJSON()
+  incident=Array.isArray(data.alerts) && data.alerts.some(a=>!a.ended && Array.isArray(a.lines) && a.lines.some(l=>normal(l)===normal(trajet.line)))
+}catch(e){console.log(String(e))}
+const titre=(incident?"⚠️ ":"")+trajet.line+" → "+trajet.dest
 const verrouille = (bus: Passage[], heure: string | null, message: string) => {
   const premier=bus.length?bus[0].time+(bus[0].realtime?"":"*"):message
   if(format==="accessoryInline"){
@@ -269,7 +277,7 @@ const verrouille = (bus: Passage[], heure: string | null, message: string) => {
   }else if(format==="accessoryCircular"){
     contenu.addSpacer()
     ligne(nomCourt(trajet),10)
-    ligne(trajet.line+"→"+sensCourt(trajet),10)
+    ligne((incident?"⚠️ ":"")+trajet.line+"→"+sensCourt(trajet),10)
     ligne(bus.length?premier:"—",13)
     contenu.addSpacer()
   }else{
