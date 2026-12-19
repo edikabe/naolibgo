@@ -24,7 +24,7 @@ Pour configurer un widget indépendant, définissez son paramètre sur un nom de
 
 ## Tests et surveillance
 
-Les tests unitaires se lancent avec `mise run test` (Node.js LTS requis). Les tests d’intégration qui interrogent les services Naolib en direct se lancent avec `mise run test-integration`.
+Après `npm ci` (Node.js LTS requis), lancez le lint avec `mise run lint`, les tests unitaires avec `mise run test` et les tests d’intégration avec `mise run test-integration`.
 
 GitHub Actions exécute ces vérifications automatiquement chaque jour ; elles peuvent aussi être lancées manuellement depuis l’onglet Actions.
 

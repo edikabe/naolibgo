@@ -1,6 +1,8 @@
 name: Naolib integration monitor
 
 on:
+  push:
+  pull_request:
   schedule:
     - cron: "15 7 * * *"
   workflow_dispatch:
@@ -16,7 +18,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
       - name: Run unit tests
-        run: node --test test/NaolibGo.test.js
+        run: npm test
       - name: Check live Naolib services
-        run: node --test test/integration.test.js
+        run: npm run test:integration
