@@ -1,13 +1,19 @@
 {
   "name": "naolib-go",
   "version": "1.0.0",
+  "license": "MIT",
   "private": true,
   "scripts": {
-    "test": "node --test test/NaolibGo.test.js",
+    "build": "tsc && node scripts/package-scriptable.js",
+    "package:scriptable": "npm run build",
+    "pretest": "npm run build",
+    "test": "node --test test/NaolibGo.test.js test/package.test.js",
     "test:integration": "node --test test/integration.test.js",
-    "lint": "eslint NaolibGo.js test/*.test.js"
+    "lint": "tsc && eslint NaolibGo.js scripts/*.js test/*.test.js"
   },
   "devDependencies": {
-    "eslint": "^10.0.0"
+    "@types/scriptable-ios": "^1.7.9",
+    "eslint": "^10.0.0",
+    "typescript": "~5.9.3"
   }
 }

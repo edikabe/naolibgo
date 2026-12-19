@@ -1,8 +1,37 @@
 // Variables used by Scriptable.
 // These must be at the very top of the file. Do not edit.
 // icon-color: green; icon-glyph: sf:wand.and.stars;
+/*
+MIT License
+
+Copyright (c) 2026 Edikabe
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+*/
 // Un paramètre différent par widget. Le paramètre vide conserve le trajet initial.
 const parametre=String((config.runsInWidget ? args.widgetParameter : args.queryParameters?.profil) || "").trim()
+
+type Arret = { name: string; slug: string }
+type Trajet = Arret & { line: string; dest: string; alias?: string; sens?: string }
+type Passage = { line: string; destination: string; minutes: number; time: string; realtime?: boolean; canceled?: boolean }
+type LigneTracker = { id: number; number: string; archivedAt?: string | null }
+
 // Ajouter |menu au paramètre permet de rouvrir les réglages même en suivi direct.
 const forcerMenu=config.runsInWidget && /\|menu$/i.test(parametre)
 const profil=forcerMenu?parametre.slice(0,-5).trim():parametre
@@ -10,11 +39,11 @@ const cleToucher="monbus.toucher.v1."+encodeURIComponent(profil)
 const direct=Keychain.contains(cleToucher) && Keychain.get(cleToucher)==="suivi"
 const key="monbus.nantes.v1"+(profil ? "."+encodeURIComponent(profil) : "")
 const nouveau=!!profil && !Keychain.contains(key)
-let trajet=Keychain.contains(key)?JSON.parse(Keychain.get(key)):
+let trajet: Trajet =Keychain.contains(key)?JSON.parse(Keychain.get(key)):
   {line:"C6",name:"Couchant",slug:"couchant",dest:"Hermeland"}
 const base="https://nantes-mobilite.fr/"
-function normal(s){return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
-function routes(html){
+function normal(s: unknown){return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
+function routes(html: string): Arret[][]{
   return (html.match(/<ul class="ln-stops">[\s\S]*?<\/ul>/g)||[]).map(block=>{
     const stops=[]
     const re=/<a class="ln-st" href="\/([^"]+)">([^<]+)<\/a>/g
@@ -24,7 +53,7 @@ function routes(html){
     return stops
   }).filter(r=>r.length>1)
 }
-async function choix(title,options){
+async function choix(title: string, options: string[]){
   const a=new Alert()
   a.title=title
   options.forEach(x=>a.addAction(x))
@@ -64,8 +93,8 @@ const themes=[
   ["⚫ Noir","#000000","#75ECCA","#C4CBD3","#FFCF85"]
 ]
 let fond=Keychain.contains(cleFond)?Keychain.get(cleFond):themes[0][1]
-function palette(hex){
-  const rgb=hex.slice(1).match(/../g).map(c=>parseInt(c,16)/255)
+function palette(hex: string){
+  const rgb=(hex.slice(1).match(/../g) ?? []).map(c=>parseInt(c,16)/255)
     .map(v=>v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4))
   const luminance=0.2126*rgb[0]+0.7152*rgb[1]+0.0722*rgb[2]
   const texte=luminance>0.179?"#000000":"#FFFFFF"
@@ -117,10 +146,10 @@ async function renommer(){
   trajet.alias=alias
 }
 // Bus Tracker utilise les identifiants de son propre catalogue Naolib.
-async function lienSuivi(t){
+async function lienSuivi(t: Trajet){
   const reseau=new Request("https://bus-tracker.fr/api/networks/26?withDetails=true")
   reseau.timeoutInterval=10
-  const data=await reseau.loadJSON()
+  const data: { lines: LigneTracker[] } = await reseau.loadJSON()
   const ligne=data.lines.find(l=>!l.archivedAt && normal(l.number)===normal(t.line))
   if(!ligne || !Number.isInteger(ligne.id))throw Error("La ligne "+t.line+" est introuvable sur Bus Tracker.")
   const url="https://bus-tracker.fr/?network-id=26&line-id="+ligne.id
@@ -164,10 +193,9 @@ if(!config.runsInWidget){
     await a.presentAlert()
   }
 }
-let w
 if(afficher){
 const [texte,accent,secondaire,alerte]=palette(fond)
-w = new ListWidget()
+const w = new ListWidget()
 const format=config.widgetFamily || "small"
 const verrou=format.startsWith("accessory")
 const compact=format==="small"
@@ -180,7 +208,7 @@ const suivi=menu+"&action=suivi"
 const horaires=menu+"&action=horaires"
 const large=!compact && !verrou && !nouveau
 w.url = large ? horaires : direct && !nouveau && !forcerMenu ? suivi : menu
-let contenu=w
+let contenu: ListWidget | WidgetStack = w
 if(large){
   const rang=w.addStack()
   rang.layoutHorizontally()
@@ -191,7 +219,7 @@ if(large){
   rang.addSpacer()
   const boutons=rang.addStack()
   boutons.layoutVertically()
-  function bouton(libelle,lien,couleur){
+  function bouton(libelle: string, lien: string, couleur: string){
     const zone=boutons.addStack()
     zone.url=lien
     zone.backgroundColor=new Color(couleur,0.14)
@@ -207,7 +235,7 @@ if(large){
   boutons.addSpacer(8)
   bouton("⚙ Réglages",menu,texte)
 }
-function ligne(s,size,color=texte) {
+function ligne(s: string, size: number, color=texte) {
   const l = contenu.addText(s)
   l.font = Font.boldSystemFont(size)
   if(!verrou) l.textColor = new Color(color)
@@ -216,7 +244,7 @@ function ligne(s,size,color=texte) {
   l.minimumScaleFactor = 0.65
 }
 const titre=trajet.line+" → "+trajet.dest
-function verrouille(bus,heure,message){
+function verrouille(bus: Passage[], heure: string | null, message: string){
   const premier=bus.length?bus[0].time+(bus[0].realtime?"":"*"):message
   if(format==="accessoryInline"){
     ligne(titre+" · "+premier,12)
@@ -252,14 +280,14 @@ try {
   const r = new Request("https://nantes-mobilite.fr/api_map_next.php?slug="+encodeURIComponent(trajet.slug))
   r.timeoutInterval = 10
   r.headers = {Accept:"application/json"}
-  const d = await r.loadJSON()
+  const d: { available: boolean; updated: string; next: Passage[] } = await r.loadJSON()
   if (!d.available || !Array.isArray(d.next)) throw Error("Flux indisponible")
   const age = Date.now()-Date.parse(d.updated)
   if (!Number.isFinite(age) || age>600000) throw Error("Données trop anciennes")
   const bus = d.next.filter(p=>normal(p.line)===normal(trajet.line) && normal(p.destination)===normal(trajet.dest)
     && !p.canceled && p.minutes>=0 && (p.minutes+1)*60000>=age && p.time)
     .sort((a,b)=>a.minutes-b.minutes).slice(0,format==="accessoryCircular" || format==="accessoryInline" ? 1 : 3)
-  const horaire = p=>p.time+(p.realtime?"":"*")
+  const horaire = (p: Passage)=>p.time+(p.realtime?"":"*")
   const heure=d.updated.slice(11,16)
   if(verrou) verrouille(bus,heure,"Aucun passage")
   else {
@@ -275,7 +303,7 @@ try {
   console.log(String(e))
   if(verrou) verrouille([],null,"Indisponible")
   else {
-    const t=contenu.addText(String(e.message || e))
+    const t=contenu.addText(String(e instanceof Error ? e.message || e : e))
     t.font=Font.systemFont(12)
     t.textColor=new Color(alerte)
     t.lineLimit=2

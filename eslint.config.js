@@ -4,7 +4,7 @@ const scriptableGlobals = Object.fromEntries([
 ].map(name => [name, "readonly"]))
 
 module.exports = [{
-  files: ["NaolibGo.js", "test/*.test.js"],
+  files: ["NaolibGo.js", "scripts/*.js", "test/*.test.js"],
   languageOptions: {
     ecmaVersion: "latest",
     sourceType: "module",

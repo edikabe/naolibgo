@@ -16,20 +16,36 @@ Le trajet par défaut est **C6 · Couchant → Hermeland**. Les réglages sont c
 ## Installation
 
 1. Installez [Scriptable](https://scriptable.app) sur votre iPhone ou iPad.
-2. Dans Scriptable, créez un script nommé `Widget horaires Naolib iOS`, puis copiez-y le contenu du [dernier script publié](https://github.com/edikabe/naolib-go/releases/latest/download/NaolibGo.js) (ou ouvrez [`NaolibGo.js`](NaolibGo.js) dans le dépôt GitHub).
-3. Lancez-le une première fois pour configurer le trajet par défaut, ou utilisez un paramètre de widget pour configurer un autre trajet.
-4. Ajoutez un widget Scriptable sur l’écran d’accueil ou l’écran verrouillé et sélectionnez le script `Widget horaires Naolib iOS`.
+2. Dans Safari, téléchargez `NaolibGo.scriptable` depuis les pièces jointes d’une [version publiée](https://github.com/edikabe/naolibgo/releases). Si aucune version n’est disponible, [générez le fichier sur votre ordinateur](#préparer-le-fichier-à-partager) et transférez-le sur votre iPhone.
+3. Dans **Fichiers → Téléchargements**, maintenez le doigt sur le fichier, choisissez **Partager → Scriptable** et confirmez l’import. Si Safari affiche du texte, maintenez le doigt sur le lien de téléchargement et choisissez **Télécharger le fichier lié**.
+4. Dans Scriptable, ouvrez **Naolib Go** et sélectionnez **Changer de trajet**.
+5. Ajoutez un widget Scriptable à votre écran d’accueil ou de verrouillage et sélectionnez **Naolib Go** dans ses réglages.
 
-Pour configurer un widget indépendant, définissez son paramètre sur un nom de profil. Au premier lancement, le script vous proposera de choisir une ligne, une direction et un arrêt. Chaque profil conserve son trajet ; la couleur est également personnalisable par profil.
+Si vous avez déjà une copie personnalisée de Naolib Go, sauvegardez-la avant de confirmer un remplacement. Pour une installation manuelle, créez un script et copiez-y le contenu du fichier `NaolibGo.js` généré ou joint à la version publiée.
+
+Pour configurer un widget indépendant, définissez son paramètre sur un nom de profil. Touchez le widget pour choisir une ligne, une direction et un arrêt. Chaque profil conserve son trajet et sa couleur. Si le toucher ouvre directement Bus Tracker, ajoutez `|menu` au paramètre (par exemple `Travail|menu`) pour retrouver les réglages sans changer de profil.
+
+## Préparer le fichier à partager
+
+À la racine du dépôt, lancez `mise install` pour installer Node.js LTS, puis `npm ci` pour installer les dépendances. La source du widget est `src/NaolibGo.ts`. Choisissez ensuite la tâche selon le fichier souhaité :
+
+- `mise run transpile` vérifie les types et génère uniquement `NaolibGo.js`.
+- `mise run package-scriptable` lance d’abord `transpile`, puis crée `NaolibGo.scriptable` à partir du JavaScript.
+
+Sans Mise, `npm ci` puis `npm run build` avec Node.js LTS produisent les deux fichiers. Les fichiers générés `NaolibGo.js` et `NaolibGo.scriptable` ne sont pas versionnés. Le générateur reprend le code et l’icône du script. Les trajets et préférences personnels restent sur l’appareil.
 
 ## Tests et surveillance
 
 Après `npm ci` (Node.js LTS requis), lancez le lint avec `mise run lint`, les tests unitaires avec `mise run test` et les tests d’intégration avec `mise run test-integration`.
 
-GitHub Actions exécute ces vérifications automatiquement chaque jour ; elles peuvent aussi être lancées manuellement depuis l’onglet Actions. Pour publier une version, poussez un tag au format `v*` (par exemple `v1.1.0`) : le workflow vérifie le lint et les tests unitaires, puis crée une GitHub Release avec `NaolibGo.js` en pièce jointe.
+GitHub Actions exécute ces vérifications à chaque push et pull request, ainsi que chaque jour ; elles peuvent aussi être lancées manuellement depuis l’onglet Actions. Pour publier une version, poussez un tag au format `v*` (par exemple `v1.1.0`) : le workflow vérifie le lint et les tests unitaires, puis crée une GitHub Release avec `NaolibGo.scriptable` et `NaolibGo.js` en pièces jointes.
 
 Les tests d’intégration dépendent du site `nantes-mobilite.fr` et nécessitent une connexion Internet ; une indisponibilité temporaire du site peut donc déclencher une alerte.
 
 ## Source des données
 
 Les données affichées par le widget (horaires, lignes et arrêts) s’appuient sur le site `nantes-mobilite.fr`. Ce script est non officiel : il dépend de la disponibilité et du format des données fournies par ce site.
+
+## Licence
+
+[Licence MIT](LICENSE) © 2026 Edikabe.

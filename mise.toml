@@ -1,9 +1,18 @@
 [tools]
 node = "lts"
 
+[tasks.transpile]
+description = "Compile NaolibGo.ts to NaolibGo.js"
+run = "./node_modules/.bin/tsc"
+
+[tasks.package-scriptable]
+description = "Create the shareable NaolibGo.scriptable file"
+depends = ["transpile"]
+run = "node scripts/package-scriptable.js"
+
 [tasks.test]
 description = "Run NaolibGo unit tests"
-run = "node --test test/NaolibGo.test.js"
+run = "npm test"
 
 [tasks.test-integration]
 description = "Check live Naolib services"
