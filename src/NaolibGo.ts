@@ -33,6 +33,7 @@ const parametre = String(
 type Arret = { name: string; slug: string };
 type Trajet = Arret & {
   line: string;
+  lines?: string[];
   dest: string;
   alias?: string;
   sens?: string;
@@ -45,7 +46,12 @@ type Passage = {
   realtime?: boolean;
   canceled?: boolean;
 };
-type LigneTracker = { id: number; number: string; archivedAt?: string | null };
+type LigneTracker = {
+  id: number;
+  number: string;
+  type?: string | null;
+  archivedAt?: string | null;
+};
 
 // Ajouter |menu au paramètre permet de rouvrir les réglages même en suivi direct.
 const forcerMenu = config.runsInWidget && /\|menu$/i.test(parametre);
@@ -105,40 +111,226 @@ if (!profil || profil.toLowerCase() === "|menu") {
   }
 
   async function modifier() {
-    const a = new Alert();
-    a.title = "Choisir une ligne";
-    a.addTextField("Numéro de ligne", selection?.line ?? "");
-    a.addAction("Continuer");
-    a.addCancelAction("Annuler");
-    if ((await a.presentAlert()) < 0) return;
-    const line = a.textFieldValue(0).trim().toUpperCase();
-    if (!/^[A-Z0-9]+$/.test(line)) throw Error("Numéro de ligne invalide");
-    const req = new Request(`${base}ligne-${line.toLowerCase()}`);
-    req.timeoutInterval = 12;
-    const lists = routes(await req.loadString());
-    if (!lists.length) throw Error(`Liste des arrêts introuvable pour ${line}`);
-    const list =
-      lists[
-        await choix(
-          `Direction ${line}`,
-          lists.map((r) => r[r.length - 1].name),
-        )
-      ];
-    if (!list) return;
-    const stops = list.slice(0, -1);
-    const stop =
-      stops[
+    const catalogue = new Request(
+      "https://bus-tracker.fr/api/networks/26?withDetails=true",
+    );
+    catalogue.timeoutInterval = 10;
+    const data: { lines: LigneTracker[] } = await catalogue.loadJSON();
+    const categories = ["Tram", "Navibus", "Bus & navettes"];
+    const categorieLigne = (ligne: LigneTracker) =>
+      ligne.type === "TRAMWAY"
+        ? categories[0]
+        : ligne.type === "FERRY"
+          ? categories[1]
+          : categories[2];
+    const groupes = new Map<
+      string,
+      { label: string; lignes: LigneTracker[] }
+    >();
+    for (const ligne of data.lines) {
+      if (ligne.archivedAt || /^[123]B$/i.test(ligne.number)) continue;
+      const categorie = categorieLigne(ligne);
+      const base = ligne.number.replace(/B$/i, "");
+      const baseExiste = data.lines.some(
+        (candidate) =>
+          !candidate.archivedAt &&
+          candidate.number === base &&
+          categorieLigne(candidate) === categorie,
+      );
+      const label = baseExiste ? base : ligne.number;
+      const key = `${categorie}:${baseExiste ? base : ligne.number}`;
+      const groupe = groupes.get(key) ?? { label, lignes: [] };
+      groupe.lignes.push(ligne);
+      groupes.set(key, groupe);
+    }
+    const choixCategorie = await choix("Choisir une catégorie", categories);
+    if (choixCategorie < 0) return;
+    // shortcut: les nouvelles lignes suivent par ordre alpha, à intégrer à cet ordre de référence.
+    const ordreBus = [
+      "4",
+      "5",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C20",
+      "Navette Aéroport",
+      "1B",
+      "10",
+      "11",
+      "12",
+      "23",
+      "26",
+      "27",
+      "28",
+      "30",
+      "33",
+      "36",
+      "38",
+      "40",
+      "42",
+      "47",
+      "50",
+      "59",
+      "60",
+      "66",
+      "67",
+      "69",
+      "71",
+      "75",
+      "77",
+      "78",
+      "79",
+      "80",
+      "81",
+      "85",
+      "86",
+      "87",
+      "88",
+      "89",
+      "91",
+      "95",
+      "96",
+      "97",
+      "98",
+      "101",
+      "102",
+      "107",
+      "109",
+      "111",
+      "112",
+      "117",
+      "118",
+      "119",
+      "122",
+      "127",
+      "129",
+      "131",
+      "137",
+      "139",
+      "142",
+      "147",
+      "149",
+      "152",
+      "157",
+      "159",
+      "162",
+      "169",
+      "172",
+      "179",
+      "189",
+      "192",
+      "CNO",
+      "E1",
+      "E4",
+      "E5",
+      "E8",
+      "LCE",
+      "TE1",
+      "TE2",
+      "TE3",
+      "NC",
+      "NN",
+      "NO",
+      "NS",
+    ];
+    const lignes = [...groupes.values()]
+      .filter(
+        (groupe) =>
+          categorieLigne(groupe.lignes[0]) === categories[choixCategorie],
+      )
+      .sort((a, b) => {
+        if (categories[choixCategorie] === "Bus & navettes") {
+          const index = (line: string) => ordreBus.indexOf(line);
+          const rangA = index(a.label);
+          const rangB = index(b.label);
+          if (rangA >= 0 || rangB >= 0)
+            return (
+              (rangA < 0 ? Infinity : rangA) - (rangB < 0 ? Infinity : rangB)
+            );
+        }
+        return a.label.localeCompare(b.label, "fr", { numeric: true });
+      });
+    const lineIndex = await choix(
+      `Choisir une ligne · ${categories[choixCategorie]}`,
+      lignes.map(
+        ({ label }) => label + (label === selection?.line ? " ✓" : ""),
+      ),
+    );
+    if (lineIndex < 0) return;
+    const line = lignes[lineIndex].label;
+    const variantes = lignes[lineIndex].lignes.map(({ number }) => number);
+    let listes = (
+      await Promise.all(
+        variantes.map(async (variante) => {
+          const req = new Request(`${base}ligne-${variante.toLowerCase()}`);
+          req.timeoutInterval = 12;
+          return routes(await req.loadString()).map((list) => ({
+            list,
+            variante,
+          }));
+        }),
+      )
+    ).flat();
+    if (normal(line) === "1") {
+      const beaujoire = listes.find(
+        ({ list }) => normal(list.at(-1)?.name) === "beaujoire",
+      );
+      const babiniere = listes.find(
+        ({ list }) => normal(list.at(-1)?.name) === "babiniere",
+      );
+      const jonction = beaujoire?.list.findIndex(
+        (stop) => normal(stop.name) === "halucherebatignolles",
+      );
+      if (beaujoire && babiniere && jonction !== undefined && jonction >= 0) {
+        listes = [
+          ...listes.filter((route) => route !== babiniere),
+          {
+            ...babiniere,
+            list: [
+              ...beaujoire.list.slice(0, jonction + 1),
+              ...babiniere.list.slice(0, -1),
+              babiniere.list[babiniere.list.length - 1],
+            ],
+          },
+        ];
+      }
+    }
+    if (!listes.length)
+      throw Error(`Liste des arrêts introuvable pour ${line}`);
+    const directions = [...new Set(listes.map(({ list }) => list.at(-1)?.name))]
+      .filter((direction): direction is string => Boolean(direction))
+      .sort((a, b) => a.localeCompare(b, "fr", { sensitivity: "base" }));
+    const direction = directions[await choix(`Direction ${line}`, directions)];
+    if (!direction) return;
+    const arrets = new Map<string, { stop: Arret; variantes: Set<string> }>();
+    for (const { list, variante } of listes) {
+      if (list.at(-1)?.name !== direction) continue;
+      for (const stop of list.slice(0, -1)) {
+        const entree = arrets.get(stop.slug) ?? { stop, variantes: new Set() };
+        entree.variantes.add(variante);
+        arrets.set(stop.slug, entree);
+      }
+    }
+    const options = [...arrets.values()];
+    const choisi =
+      options[
         await choix(
           "Arrêt de départ",
-          stops.map((s) => s.name),
+          options.map(({ stop }) => stop.name),
         )
       ];
-    if (!stop) return;
+    if (!choisi) return;
     const trajet = {
       line,
-      name: stop.name,
-      slug: stop.slug,
-      dest: list[list.length - 1].name,
+      lines: [...choisi.variantes],
+      name: choisi.stop.name,
+      slug: choisi.stop.slug,
+      dest: direction,
     };
     Keychain.set(key, JSON.stringify(trajet));
     selection = trajet;
@@ -402,7 +594,11 @@ if (!profil || profil.toLowerCase() === "|menu") {
             (a) =>
               !a.ended &&
               Array.isArray(a.lines) &&
-              a.lines.some((l) => normal(l) === normal(trajet.line)),
+              a.lines.some((l) =>
+                (trajet.lines ?? [trajet.line]).some(
+                  (line) => normal(l) === normal(line),
+                ),
+              ),
           );
       } catch (e) {
         console.log(String(e));
@@ -461,8 +657,14 @@ if (!profil || profil.toLowerCase() === "|menu") {
         const bus = d.next
           .filter(
             (p) =>
-              normal(p.line) === normal(trajet.line) &&
-              normal(p.destination) === normal(trajet.dest) &&
+              (trajet.lines ?? [trajet.line]).some(
+                (line) => normal(p.line) === normal(line),
+              ) &&
+              p.destination
+                .split(/\s*[/|]\s*/)
+                .some(
+                  (destination) => normal(destination) === normal(trajet.dest),
+                ) &&
               !p.canceled &&
               p.minutes >= 0 &&
               (p.minutes + 1) * 60000 >= age &&

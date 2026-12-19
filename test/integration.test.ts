@@ -49,6 +49,71 @@ test("Naolib departure API returns fresh data in the format expected by the widg
   }
 });
 
+test("lines 1 and 1B expose overlapping stop lists for the grouped selector", async () => {
+  const pages = await Promise.all(
+    ["1", "1b"].map(async (line) =>
+      (await get(`${base}/ligne-${line}`)).text(),
+    ),
+  );
+  const stops = pages.map((html) =>
+    [...html.matchAll(/<a class="ln-st" href="\/([^"]+)">([^<]+)<\/a>/g)].map(
+      ([, slug]) => slug,
+    ),
+  );
+  assert.ok(
+    stops.every((list) => list.length),
+    "a line page has no stops",
+  );
+  const shared = stops[0].filter((slug) => stops[1].includes(slug));
+  assert.ok(shared.length, "lines 1 and 1B have no shared stops to group");
+  const response = await get(
+    `${base}/api_map_next.php?slug=${encodeURIComponent(shared[0])}`,
+  );
+  const data = await response.json();
+  assert.equal(data.available, true, "shared stop has no departure data");
+  assert.ok(Array.isArray(data.next), "shared stop has no departure list");
+  for (const departure of data.next) {
+    assert.equal(typeof departure.line, "string");
+    assert.equal(typeof departure.destination, "string");
+  }
+});
+
+test("line 1 Babinière route can merge the trunk stops with the Ranzay branch", async () => {
+  const html = await (await get(`${base}/ligne-1`)).text();
+  const routes = [
+    ...html.matchAll(/<ul class="ln-stops">([\s\S]*?)<\/ul>/g),
+  ].map(([, block]) =>
+    [...block.matchAll(/<a class="ln-st" href="\/([^"]+)">([^<]+)<\/a>/g)].map(
+      ([, slug, name]) => ({ slug, name }),
+    ),
+  );
+  const trunk = routes.find((route) => route.at(-1)?.name === "Beaujoire");
+  const branch = routes.find((route) => route.at(-1)?.name === "Babinière");
+  assert.ok(trunk && branch, "trunk or Babinière branch is missing");
+  const junction = trunk.findIndex(
+    (stop) => stop.slug === "haluchere-batignolles",
+  );
+  assert.ok(junction >= 0, "trunk has no Haluchère junction");
+  const terminal = branch[branch.length - 1];
+  assert.ok(terminal, "Babinière terminal is missing");
+  const merged = [
+    ...trunk.slice(0, junction + 1),
+    ...branch.slice(0, -1),
+    terminal,
+  ];
+  const positions = [
+    "bd-de-doulon",
+    "haluchere-batignolles",
+    "ranzay",
+    "babiniere",
+  ].map((slug) => merged.findIndex((stop) => stop.slug === slug));
+  assert.ok(positions.every((position) => position >= 0));
+  assert.deepEqual(
+    positions,
+    [...positions].sort((a, b) => a - b),
+  );
+});
+
 test("line page still exposes stop lists used by the trip selector", async () => {
   const response = await get(`${base}/ligne-c6`);
   const html = await response.text();
