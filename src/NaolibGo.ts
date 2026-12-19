@@ -60,6 +60,7 @@ if (!profil || profil.toLowerCase() === "|menu") {
   const w = new ListWidget();
   w.addText("Paramètre requis");
   w.addText("Dans les réglages du widget, saisissez un nom de profil.");
+  w.refreshAfterDate = new Date(Date.now() + 60000);
   Script.setWidget(w);
   if (!config.runsInWidget) await w.presentSmall();
 } else {
@@ -569,13 +570,31 @@ if (!profil || profil.toLowerCase() === "|menu") {
       boutons.addSpacer(8);
       bouton("⚙ Réglages", menu, texte);
     }
-    function ligne(s: string, size: number, color = texte) {
-      const l = contenu.addText(s);
+    function ligne(
+      s: string,
+      size: number,
+      color = texte,
+      parent: ListWidget | WidgetStack = contenu,
+    ) {
+      const l = parent.addText(s);
       l.font = Font.boldSystemFont(size);
       if (!verrou) l.textColor = new Color(color);
       if (format === "accessoryCircular") l.centerAlignText();
       l.lineLimit = 1;
       l.minimumScaleFactor = 0.65;
+    }
+    function pied(s: string, color = texte) {
+      const rang = contenu.addStack();
+      rang.layoutHorizontally();
+      rang.centerAlignContent();
+      ligne(s, 11, color, rang);
+      if (
+        "addRefreshButton" in rang &&
+        typeof rang.addRefreshButton === "function"
+      ) {
+        rang.addSpacer();
+        rang.addRefreshButton("↻");
+      }
     }
     if (!trajet) {
       if (format === "accessoryCircular") ligne("Régler", 11);
@@ -697,9 +716,8 @@ if (!profil || profil.toLowerCase() === "|menu") {
           } else ligne("Aucun passage annoncé", 13);
           contenu.addSpacer();
           const prevu = bus.some((p) => !p.realtime);
-          ligne(
+          pied(
             `${prevu ? "* Prévu · " : ""}MAJ ${heure}`,
-            11,
             prevu ? alerte : secondaire,
           );
         }
@@ -714,16 +732,15 @@ if (!profil || profil.toLowerCase() === "|menu") {
           t.textColor = new Color(alerte);
           t.lineLimit = 2;
           contenu.addSpacer();
-          ligne(
+          pied(
             !large && w.url === suivi
               ? "Toucher pour le suivi"
               : "Toucher pour réessayer",
-            11,
           );
         }
       }
     }
-    w.refreshAfterDate = new Date(Date.now() + 300000);
+    w.refreshAfterDate = new Date(Date.now() + 60000);
     Script.setWidget(w);
     if (!config.runsInWidget) await w.presentSmall();
   }
