@@ -1,6 +1,6 @@
 # Widget horaires Naolib pour iOS
 
-Un script pour [Scriptable](https://scriptable.app) qui affiche les prochains passages du réseau Naolib dans un widget iOS, sur l’écran d’accueil ou l’écran verrouillé.
+Un script pour [Scriptable](https://scriptable.app) qui affiche les prochains passages du réseau Naolib dans un widget iOS, sur l’écran d’accueil ou l’écran verrouillé. **iOS 17 minimum** est requis.
 
 ## Fonctionnalités
 
