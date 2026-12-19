@@ -8,7 +8,7 @@
     "strict": true,
     "noEmitOnError": true,
     "rootDir": "src",
-    "outDir": "."
+    "outDir": "build"
   },
   "files": ["src/NaolibGo.ts"]
 }

@@ -9,7 +9,7 @@
     "pretest": "npm run build",
     "test": "node --test test/NaolibGo.test.js test/package.test.js",
     "test:integration": "node --test test/integration.test.js",
-    "lint": "tsc && eslint NaolibGo.js scripts/*.js test/*.test.js"
+    "lint": "tsc && eslint build/NaolibGo.js scripts/*.js test/*.test.js"
   },
   "devDependencies": {
     "@types/scriptable-ios": "^1.7.9",

@@ -3,7 +3,7 @@ const assert = require("node:assert/strict")
 const fs = require("node:fs")
 const vm = require("node:vm")
 
-const source = fs.readFileSync(require("node:path").join(__dirname, "..", "NaolibGo.js"), "utf8")
+const source = fs.readFileSync(require("node:path").join(__dirname, "..", "build", "NaolibGo.js"), "utf8")
 
 const storedTrip = JSON.stringify({ line: "C6", name: "Couchant", slug: "couchant", dest: "Hermeland" })
 async function runScript(data, widgetParameter = "Travail", saved = { "monbus.nantes.v1.Travail": storedTrip }, requests = []) {
@@ -78,6 +78,24 @@ test("shows matching live departures and marks scheduled times", async () => {
   assert.ok(texts.includes("13:10"))
   assert.ok(texts.includes("13:20*"))
   assert.ok(!texts.some(text => text.includes("13:11") || text.includes("13:12") || text.includes("13:13")))
+})
+
+test("marks the selected line when an active incident affects it", async () => {
+  const data = payload([])
+  data.alerts = [
+    { lines: ["C1"], ended: false },
+    { lines: ["C6"], ended: false },
+    { lines: ["C6"], ended: true },
+  ]
+  const texts = await runScript(data)
+  assert.ok(texts.some(text => text.includes("⚠️ C6 → Hermeland")))
+})
+
+test("does not mark the selected line for unrelated incidents", async () => {
+  const data = payload([])
+  data.alerts = [{ lines: ["C1"], ended: false }]
+  const texts = await runScript(data)
+  assert.ok(!texts.some(text => text.includes("⚠️")))
 })
 
 test("rejects stale departure data", async () => {
