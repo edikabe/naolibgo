@@ -42,5 +42,5 @@ test("line page still exposes stop lists used by the trip selector", async () =>
   const response = await get(`${base}/ligne-c6`)
   const html = await response.text()
   assert.match(html, /<ul class="ln-stops">/, "line page no longer contains stop lists")
-  assert.match(html, /<a class="ln-st" href="\/couchant">/, "default stop is missing from the line page")
+  assert.match(html, /<a class="ln-st" href="\/couchant">/, "sample stop is missing from the line page")
 })

@@ -5,7 +5,8 @@ const vm = require("node:vm")
 
 const source = fs.readFileSync(require("node:path").join(__dirname, "..", "NaolibGo.js"), "utf8")
 
-async function runScript(data) {
+const storedTrip = JSON.stringify({ line: "C6", name: "Couchant", slug: "couchant", dest: "Hermeland" })
+async function runScript(data, widgetParameter = "Travail", saved = { "monbus.nantes.v1.Travail": storedTrip }, requests = []) {
   const texts = []
   class ListWidget {
     addText(text) {
@@ -16,12 +17,13 @@ async function runScript(data) {
     setPadding() {}
   }
   class Request {
+    constructor(url) { requests.push(url) }
     async loadJSON() { return data }
   }
   const context = {
     config: { runsInWidget: true, widgetFamily: "small" },
-    args: { widgetParameter: "", queryParameters: {} },
-    Keychain: { contains: () => false, get: () => "", set() {} },
+    args: { widgetParameter, queryParameters: {} },
+    Keychain: { contains: key => Object.hasOwn(saved, key), get: key => saved[key], set() {} },
     Request,
     ListWidget,
     Color: class { constructor(value) { this.value = value } },
@@ -41,6 +43,22 @@ async function runScript(data) {
   await vm.runInNewContext(`(async () => { ${source}\n })()`, context)
   return texts
 }
+
+test("requires a profile even when an old unnamed trip exists", async () => {
+  for (const parameter of [null, "", "  ", " |menu "]) {
+    const requests = []
+    const texts = await runScript(null, parameter, { "monbus.nantes.v1": storedTrip }, requests)
+    assert.match(texts.join(" "), /paramètre/i)
+    assert.deepEqual(requests, [])
+  }
+})
+
+test("an unconfigured named profile asks for a trip without fetching departures", async () => {
+  const requests = []
+  const texts = await runScript(null, "Maison", {}, requests)
+  assert.match(texts.join(" "), /Maison.*choisir le trajet/)
+  assert.deepEqual(requests, [])
+})
 
 const now = Date.now()
 const payload = next => ({
