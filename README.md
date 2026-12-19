@@ -18,10 +18,10 @@ Le trajet par défaut est **C6 · Couchant → Hermeland**. Les réglages sont c
 1. Installez [Scriptable](https://scriptable.app) sur votre iPhone ou iPad.
 2. Dans Safari, téléchargez `NaolibGo.scriptable` depuis les pièces jointes d’une [version publiée](https://github.com/edikabe/naolibgo/releases). Si aucune version n’est disponible, [générez le fichier sur votre ordinateur](#préparer-le-fichier-à-partager) et transférez-le sur votre iPhone.
 3. Dans **Fichiers → Téléchargements**, maintenez le doigt sur le fichier, choisissez **Partager → Scriptable** et confirmez l’import. Si Safari affiche du texte, maintenez le doigt sur le lien de téléchargement et choisissez **Télécharger le fichier lié**.
-4. Dans Scriptable, ouvrez **Naolib Go** et sélectionnez **Changer de trajet**.
-5. Ajoutez un widget Scriptable à votre écran d’accueil ou de verrouillage et sélectionnez **Naolib Go** dans ses réglages.
+4. Dans Scriptable, ouvrez **NaolibGo** et sélectionnez **Changer de trajet**.
+5. Ajoutez un widget Scriptable à votre écran d’accueil ou de verrouillage et sélectionnez **NaolibGo** dans ses réglages.
 
-Si vous avez déjà une copie personnalisée de Naolib Go, sauvegardez-la avant de confirmer un remplacement. Pour une installation manuelle, créez un script et copiez-y le contenu du fichier `NaolibGo.js` généré ou joint à la version publiée.
+Si vous avez déjà une copie personnalisée de NaolibGo, sauvegardez-la avant de confirmer un remplacement. Pour une installation manuelle, créez un script et copiez-y le contenu du fichier `NaolibGo.js` généré ou joint à la version publiée.
 
 Pour configurer un widget indépendant, définissez son paramètre sur un nom de profil. Touchez le widget pour choisir une ligne, une direction et un arrêt. Chaque profil conserve son trajet et sa couleur. Si le toucher ouvre directement Bus Tracker, ajoutez `|menu` au paramètre (par exemple `Travail|menu`) pour retrouver les réglages sans changer de profil.
 
