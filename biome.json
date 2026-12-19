@@ -25,7 +25,7 @@
 	},
 	"javascript": {
 		"globals": [
-			"AbortSignal", "Alert", "Color", "Font", "Keychain", "ListWidget", "Request", "Safari", "Script", "URLScheme",
+			"AbortSignal", "Alert", "Color", "Font", "Keychain", "ListWidget", "Request", "Safari", "Script", "SFSymbol", "Size", "URLScheme",
 			"__dirname", "args", "config", "console", "fetch", "module", "process", "require", "setTimeout"
 		]
 	}
