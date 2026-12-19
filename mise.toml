@@ -10,6 +10,11 @@ description = "Create the shareable NaolibGo.scriptable file"
 depends = ["transpile"]
 run = "node scripts/package-scriptable.ts"
 
+[tasks.deploy-test]
+description = "Copy an orange test build to Scriptable's iCloud folder"
+depends = ["transpile"]
+run = "sed 's/icon-color: green/icon-color: orange/' build/NaolibGo.js > \"$HOME/Library/Mobile Documents/iCloud~dk~simonbs~Scriptable/Documents/NaolibGo-testing.js\""
+
 [tasks.test]
 description = "Run NaolibGo unit tests"
 run = "npm test"
