@@ -21,8 +21,15 @@ async function runScript(
   requests: string[] = [],
   runsInWidget = true,
   queryParameters: Record<string, string> = {},
+  hooks: {
+    catalogue?: { lines: unknown[] };
+    html?: Record<string, string>;
+    sheetChoices?: number[];
+    sheets?: string[][];
+  } = {},
 ): Promise<string[]> {
   const texts = [];
+  const sheetChoices = hooks.sheetChoices ?? [];
   class ListWidget {
     addText(text: unknown) {
       texts.push(String(text));
@@ -38,25 +45,36 @@ async function runScript(
     async presentSmall() {}
   }
   class Alert {
+    actions: string[] = [];
     addTextField() {}
-    addAction() {}
+    addAction(action: string) {
+      this.actions.push(action);
+    }
     addCancelAction() {}
     async presentAlert() {
       return 0;
     }
     async presentSheet() {
-      return 0;
+      hooks.sheets?.push([...this.actions]);
+      return sheetChoices.shift() ?? 0;
     }
     textFieldValue() {
       return "";
     }
   }
   class Request {
+    url: string;
     constructor(url: string) {
+      this.url = url;
       requests.push(url);
     }
     async loadJSON(): Promise<unknown> {
-      return data;
+      return this.url.includes("bus-tracker.fr/api/networks")
+        ? hooks.catalogue
+        : data;
+    }
+    async loadString(): Promise<string> {
+      return hooks.html?.[this.url] ?? "";
     }
   }
   const context = {
@@ -65,7 +83,9 @@ async function runScript(
     Keychain: {
       contains: (key) => Object.hasOwn(saved, key),
       get: (key) => saved[key],
-      set() {},
+      set: (key, value) => {
+        saved[key] = value;
+      },
     },
     Request,
     Alert,
@@ -141,6 +161,40 @@ const payload = (next: Departure[]) => ({
   updated: new Date(now).toISOString(),
   next,
   alerts: [] as { lines: string[]; ended: boolean }[],
+});
+
+test("keeps category labels separate from the bus line sort key", async () => {
+  const sheets: string[][] = [];
+  const requests: string[] = [];
+  const lines = [
+    { id: 1, number: "C2", type: "BUS" },
+    { id: 2, number: "10", type: "BUS" },
+    { id: 3, number: "1B", type: "BUS" },
+    { id: 4, number: "C1", type: "BUS" },
+    { id: 5, number: "5", type: "BUS" },
+    { id: 6, number: "4", type: "BUS" },
+    { id: 7, number: "1", type: "TRAMWAY" },
+    { id: 8, number: "Navibus 1", type: "FERRY" },
+  ];
+  await runScript(
+    payload([]),
+    "",
+    {},
+    requests,
+    false,
+    { profil: "Travail" },
+    {
+      catalogue: { lines },
+      html: {
+        "https://nantes-mobilite.fr/ligne-4":
+          '<ul class="ln-stops"><a class="ln-st" href="/arret">Arrêt</a><a class="ln-st" href="/destination">Destination</a></ul>',
+      },
+      sheetChoices: [1, 0, 0, 0],
+      sheets,
+    },
+  );
+  assert.deepEqual(sheets[0], ["Tram", "Bus et navettes", "Navibus"]);
+  assert.deepEqual(sheets[1], ["4", "5", "C1", "C2", "10"]);
 });
 
 test("shows matching live departures and marks scheduled times", async () => {

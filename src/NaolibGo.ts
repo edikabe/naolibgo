@@ -116,13 +116,18 @@ if (!profil || profil.toLowerCase() === "|menu") {
     );
     catalogue.timeoutInterval = 10;
     const data: { lines: LigneTracker[] } = await catalogue.loadJSON();
-    const categories = ["Tram", "Navibus", "Bus & navettes"];
-    const categorieLigne = (ligne: LigneTracker) =>
+    const categories = [
+      { key: "tram", label: "Tram" },
+      { key: "bus", label: "Bus et navettes" },
+      { key: "navibus", label: "Navibus" },
+    ] as const;
+    type Categorie = (typeof categories)[number]["key"];
+    const categorieLigne = (ligne: LigneTracker): Categorie =>
       ligne.type === "TRAMWAY"
-        ? categories[0]
+        ? "tram"
         : ligne.type === "FERRY"
-          ? categories[1]
-          : categories[2];
+          ? "navibus"
+          : "bus";
     const groupes = new Map<
       string,
       { label: string; lignes: LigneTracker[] }
@@ -143,8 +148,12 @@ if (!profil || profil.toLowerCase() === "|menu") {
       groupe.lignes.push(ligne);
       groupes.set(key, groupe);
     }
-    const choixCategorie = await choix("Choisir une catégorie", categories);
+    const choixCategorie = await choix(
+      "Choisir une catégorie",
+      categories.map(({ label }) => label),
+    );
     if (choixCategorie < 0) return;
+    const categorieChoisie = categories[choixCategorie].key;
     // shortcut: les nouvelles lignes suivent par ordre alpha, à intégrer à cet ordre de référence.
     const ordreBus = [
       "4",
@@ -159,7 +168,6 @@ if (!profil || profil.toLowerCase() === "|menu") {
       "C9",
       "C20",
       "Navette Aéroport",
-      "1B",
       "10",
       "11",
       "12",
@@ -239,12 +247,9 @@ if (!profil || profil.toLowerCase() === "|menu") {
       "NS",
     ];
     const lignes = [...groupes.values()]
-      .filter(
-        (groupe) =>
-          categorieLigne(groupe.lignes[0]) === categories[choixCategorie],
-      )
+      .filter((groupe) => categorieLigne(groupe.lignes[0]) === categorieChoisie)
       .sort((a, b) => {
-        if (categories[choixCategorie] === "Bus & navettes") {
+        if (categorieChoisie === "bus") {
           const index = (line: string) => ordreBus.indexOf(line);
           const rangA = index(a.label);
           const rangB = index(b.label);
@@ -256,7 +261,7 @@ if (!profil || profil.toLowerCase() === "|menu") {
         return a.label.localeCompare(b.label, "fr", { numeric: true });
       });
     const lineIndex = await choix(
-      `Choisir une ligne · ${categories[choixCategorie]}`,
+      `Choisir une ligne · ${categories[choixCategorie].label}`,
       lignes.map(
         ({ label }) => label + (label === selection?.line ? " ✓" : ""),
       ),

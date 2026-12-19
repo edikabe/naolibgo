@@ -1,4 +1,4 @@
-# NaolibGo — horaires Naolib à Nantes sur iPhone
+# Widget Naolib — les prochains horaires à mon arrêt sur iPhone
 
 [![Installer NaolibGo sur iPhone](https://img.shields.io/badge/Installer%20NaolibGo-sur%20iPhone-103d32?style=for-the-badge)](https://edikabe.github.io/naolibgo/)
 
@@ -48,7 +48,7 @@ Les tests d’intégration dépendent du site `nantes-mobilite.fr` et nécessite
 
 ## Source des données
 
-Les données affichées par le widget (horaires, lignes et arrêts) s’appuient sur le site `nantes-mobilite.fr`. Ce script est non officiel : il dépend de la disponibilité et du format des données fournies par ce site.
+Les horaires, lignes et arrêts affichés par le widget s’appuient sur `nantes-mobilite.fr`. Le catalogue des lignes et le suivi en direct s’appuient également sur [Bus Tracker](https://bus-tracker.fr). Ce script est non officiel : il dépend de la disponibilité et du format des données fournies par ces services.
 
 ## Licence
 
