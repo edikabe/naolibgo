@@ -26,11 +26,16 @@ async function runScript(
     html?: Record<string, string>;
     sheetChoices?: number[];
     sheets?: string[][];
+    refreshButtons?: string[];
+    widgetFamily?: string;
   } = {},
 ): Promise<string[]> {
   const texts = [];
   const sheetChoices = hooks.sheetChoices ?? [];
   class ListWidget {
+    addStack() {
+      return new WidgetStack();
+    }
     addText(text: unknown) {
       texts.push(String(text));
       return {
@@ -43,6 +48,13 @@ async function runScript(
     addSpacer() {}
     setPadding() {}
     async presentSmall() {}
+  }
+  class WidgetStack extends ListWidget {
+    layoutHorizontally() {}
+    centerAlignContent() {}
+    addRefreshButton(title: string) {
+      hooks.refreshButtons?.push(title);
+    }
   }
   class Alert {
     actions: string[] = [];
@@ -78,7 +90,7 @@ async function runScript(
     }
   }
   const context = {
-    config: { runsInWidget, widgetFamily: "small" },
+    config: { runsInWidget, widgetFamily: hooks.widgetFamily ?? "small" },
     args: { widgetParameter, queryParameters },
     Keychain: {
       contains: (key) => Object.hasOwn(saved, key),
@@ -195,6 +207,35 @@ test("keeps category labels separate from the bus line sort key", async () => {
   );
   assert.deepEqual(sheets[0], ["Tram", "Bus et navettes", "Navibus"]);
   assert.deepEqual(sheets[1], ["4", "5", "C1", "C2", "10"]);
+});
+
+test("adds a refresh button to configured home screen widgets", async () => {
+  const refreshButtons: string[] = [];
+  await runScript(
+    payload([]),
+    undefined,
+    undefined,
+    [],
+    true,
+    {},
+    { refreshButtons },
+  );
+  assert.deepEqual(refreshButtons, ["↻"]);
+
+  refreshButtons.length = 0;
+  await runScript(
+    payload([]),
+    undefined,
+    undefined,
+    [],
+    true,
+    {},
+    {
+      refreshButtons,
+      widgetFamily: "accessoryInline",
+    },
+  );
+  assert.deepEqual(refreshButtons, []);
 });
 
 test("shows matching live departures and marks scheduled times", async () => {
