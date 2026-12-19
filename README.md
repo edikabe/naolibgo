@@ -16,7 +16,7 @@ Le trajet par défaut est **C6 · Couchant → Hermeland**. Les réglages sont c
 ## Installation
 
 1. Installez [Scriptable](https://scriptable.app) sur votre iPhone ou iPad.
-2. Créez un script nommé `Widget horaires Naolib iOS` et copiez-y le contenu de [`NaolibGo.js`](NaolibGo.js).
+2. Dans Scriptable, créez un script nommé `Widget horaires Naolib iOS`, puis copiez-y le contenu du [dernier script publié](https://github.com/edikabe/naolib-go/releases/latest/download/NaolibGo.js) (ou ouvrez [`NaolibGo.js`](NaolibGo.js) dans le dépôt GitHub).
 3. Lancez-le une première fois pour configurer le trajet par défaut, ou utilisez un paramètre de widget pour configurer un autre trajet.
 4. Ajoutez un widget Scriptable sur l’écran d’accueil ou l’écran verrouillé et sélectionnez le script `Widget horaires Naolib iOS`.
 
@@ -26,7 +26,7 @@ Pour configurer un widget indépendant, définissez son paramètre sur un nom de
 
 Après `npm ci` (Node.js LTS requis), lancez le lint avec `mise run lint`, les tests unitaires avec `mise run test` et les tests d’intégration avec `mise run test-integration`.
 
-GitHub Actions exécute ces vérifications automatiquement chaque jour ; elles peuvent aussi être lancées manuellement depuis l’onglet Actions.
+GitHub Actions exécute ces vérifications automatiquement chaque jour ; elles peuvent aussi être lancées manuellement depuis l’onglet Actions. Pour publier une version, poussez un tag au format `v*` (par exemple `v1.1.0`) : le workflow vérifie le lint et les tests unitaires, puis crée une GitHub Release avec `NaolibGo.js` en pièce jointe.
 
 Les tests d’intégration dépendent du site `nantes-mobilite.fr` et nécessitent une connexion Internet ; une indisponibilité temporaire du site peut donc déclencher une alerte.
 
