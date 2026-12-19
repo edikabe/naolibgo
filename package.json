@@ -4,16 +4,17 @@
   "license": "MIT",
   "private": true,
   "scripts": {
-    "build": "tsc && node scripts/package-scriptable.js",
+    "build": "tsc && node scripts/package-scriptable.ts",
     "package:scriptable": "npm run build",
     "pretest": "npm run build",
-    "test": "node --test test/NaolibGo.test.js test/package.test.js",
-    "test:integration": "node --test test/integration.test.js",
-    "lint": "tsc && eslint build/NaolibGo.js scripts/*.js test/*.test.js"
+    "test": "node --test test/NaolibGo.test.ts test/package.test.ts",
+    "test:integration": "node --test test/integration.test.ts",
+    "lint": "tsc && tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --types node scripts/*.ts test/*.test.ts && biome check src/NaolibGo.ts scripts/*.ts test/*.test.ts"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "^26.6.12",
     "@types/scriptable-ios": "^1.7.9",
-    "eslint": "^10.0.0",
     "typescript": "~5.9.3"
   }
 }

@@ -8,7 +8,7 @@ run = "./node_modules/.bin/tsc"
 [tasks.package-scriptable]
 description = "Create the shareable NaolibGo.scriptable file"
 depends = ["transpile"]
-run = "node scripts/package-scriptable.js"
+run = "node scripts/package-scriptable.ts"
 
 [tasks.test]
 description = "Run NaolibGo unit tests"
@@ -19,5 +19,9 @@ description = "Check live Naolib services"
 run = "npm run test:integration"
 
 [tasks.lint]
-description = "Lint JavaScript files"
+description = "Check TypeScript and JavaScript with Biome"
 run = "npm run lint"
+
+[tasks.fix]
+description = "Format and fix TypeScript and JavaScript with Biome"
+run = "npx biome check --write --unsafe src/NaolibGo.ts scripts/*.ts test/*.test.ts"

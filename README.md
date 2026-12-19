@@ -40,7 +40,7 @@ Sans Mise, `npm ci` puis `npm run build` avec Node.js LTS produisent les deux fi
 
 ## Tests et surveillance
 
-Après `npm ci` (Node.js LTS requis), lancez le lint avec `mise run lint`, les tests unitaires avec `mise run test` et les tests d’intégration avec `mise run test-integration`.
+Après `npm ci` (Node.js LTS requis), vérifiez les types TypeScript et le formatage/lint avec Biome via `mise run lint`, les tests unitaires avec `mise run test` et les tests d’intégration avec `mise run test-integration`.
 
 GitHub Actions exécute ces vérifications à chaque push et pull request, ainsi que chaque jour ; elles peuvent aussi être lancées manuellement depuis l’onglet Actions. Pour publier une version, poussez un tag au format `v*` (par exemple `v1.1.0`) : le workflow vérifie le lint et les tests unitaires, puis crée une GitHub Release avec `build/NaolibGo.scriptable` et `build/NaolibGo.js` en pièces jointes.
 
