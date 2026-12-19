@@ -1,4 +1,6 @@
-# Widget horaires Naolib pour iOS
+# NaolibGo — horaires Naolib à Nantes sur iPhone
+
+[![Installer NaolibGo sur iPhone](https://img.shields.io/badge/Installer%20NaolibGo-sur%20iPhone-103d32?style=for-the-badge)](https://edikabe.github.io/naolibgo/)
 
 Un script pour [Scriptable](https://scriptable.app) qui affiche les prochains passages du réseau Naolib dans un widget iOS, sur l’écran d’accueil ou l’écran verrouillé. **iOS 17 minimum** est requis.
 
@@ -15,7 +17,7 @@ Le trajet par défaut est **C6 · Couchant → Hermeland**. Les réglages sont c
 
 ## Installation
 
-La [page d’installation pour iPhone](https://edikabe.github.io/naolibgo/) guide le téléchargement et l’import. Après fusion sur `main`, sélectionnez **Settings → Pages → Deploy from a branch → `main` → `/docs`** pour publier la page sans workflow personnalisé.
+La [page d’installation pour iPhone](https://edikabe.github.io/naolibgo/) guide le téléchargement et l’import.
 
 1. Installez [Scriptable](https://scriptable.app) sur votre iPhone ou iPad.
 2. Dans Safari, téléchargez `NaolibGo.scriptable` depuis les pièces jointes d’une [version publiée](https://github.com/edikabe/naolibgo/releases). Si aucune version n’est disponible, [générez le fichier sur votre ordinateur](#préparer-le-fichier-à-partager) et transférez-le sur votre iPhone.
