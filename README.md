@@ -13,7 +13,7 @@ Un script pour [Scriptable](https://scriptable.app) qui affiche les prochains pa
 - Permet d’ouvrir le script en touchant le widget pour consulter les horaires ou modifier ses réglages ; le suivi en direct de la ligne est aussi proposé via Bus Tracker.
 - Signale les données indisponibles ou trop anciennes directement dans le widget.
 
-Le trajet par défaut est **C6 · Couchant → Hermeland**. Les réglages sont conservés localement dans le trousseau de Scriptable.
+Le paramètre du widget est obligatoire, même pour un seul widget. Il identifie le profil : aucun trajet n’est présélectionné. Les réglages sont conservés localement dans le trousseau de Scriptable.
 
 ## Installation
 
@@ -22,12 +22,12 @@ La [page d’installation pour iPhone](https://edikabe.github.io/naolibgo/) guid
 1. Installez [Scriptable](https://scriptable.app) sur votre iPhone ou iPad.
 2. Dans Safari, téléchargez `NaolibGo.scriptable` depuis les pièces jointes d’une [version publiée](https://github.com/edikabe/naolibgo/releases). Si aucune version n’est disponible, [générez le fichier sur votre ordinateur](#préparer-le-fichier-à-partager) et transférez-le sur votre iPhone.
 3. Dans **Fichiers → Téléchargements**, maintenez le doigt sur le fichier, choisissez **Partager → Scriptable** et confirmez l’import. Si Safari affiche du texte, maintenez le doigt sur le lien de téléchargement et choisissez **Télécharger le fichier lié**.
-4. Dans Scriptable, ouvrez **NaolibGo** et sélectionnez **Changer de trajet**.
-5. Ajoutez un widget Scriptable à votre écran d’accueil ou de verrouillage et sélectionnez **NaolibGo** dans ses réglages.
+4. Ajoutez un widget Scriptable à votre écran d’accueil ou de verrouillage. Dans **Modifier le widget**, choisissez **NaolibGo** et renseignez le champ **Parameter / Paramètre** avec un nom de profil, par exemple `Travail`.
+5. Touchez le widget, puis choisissez la ligne, la direction et l’arrêt. Sans profil ou sans trajet enregistré, aucun horaire n’est demandé.
 
 Si vous avez déjà une copie personnalisée de NaolibGo, sauvegardez-la avant de confirmer un remplacement. Pour une installation manuelle, créez un script et copiez-y le contenu du fichier `NaolibGo.js` généré ou joint à la version publiée.
 
-Pour configurer un widget indépendant, définissez son paramètre sur un nom de profil. Touchez le widget pour choisir une ligne, une direction et un arrêt. Chaque profil conserve son trajet et sa couleur. Si le toucher ouvre directement Bus Tracker, ajoutez `|menu` au paramètre (par exemple `Travail|menu`) pour retrouver les réglages sans changer de profil.
+Si vous utilisiez le widget sans paramètre, donnez-lui un nom de profil et sélectionnez à nouveau votre trajet. Les profils déjà nommés gardent leurs réglages. Pour des widgets indépendants, choisissez des noms différents. Chaque profil conserve son trajet et sa couleur. Si le toucher ouvre directement Bus Tracker, ajoutez `|menu` au paramètre (par exemple `Travail|menu`) pour retrouver les réglages sans changer de profil.
 
 ## Préparer le fichier à partager
 

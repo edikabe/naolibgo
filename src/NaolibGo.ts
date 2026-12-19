@@ -24,7 +24,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
-// Un paramètre différent par widget. Le paramètre vide conserve le trajet initial.
+// Le paramètre du widget identifie son profil ; un toucher le transmet à Scriptable.
 const parametre=String((config.runsInWidget ? args.widgetParameter : args.queryParameters?.profil) || "").trim()
 
 type Arret = { name: string; slug: string }
@@ -35,12 +35,17 @@ type LigneTracker = { id: number; number: string; archivedAt?: string | null }
 // Ajouter |menu au paramètre permet de rouvrir les réglages même en suivi direct.
 const forcerMenu=config.runsInWidget && /\|menu$/i.test(parametre)
 const profil=forcerMenu?parametre.slice(0,-5).trim():parametre
+if (!profil || profil.toLowerCase() === "|menu") {
+  const w = new ListWidget()
+  w.addText("Paramètre requis")
+  w.addText("Dans les réglages du widget, saisissez un nom de profil.")
+  Script.setWidget(w)
+  if (!config.runsInWidget) await w.presentSmall()
+} else {
 const cleToucher="monbus.toucher.v1."+encodeURIComponent(profil)
 const direct=Keychain.contains(cleToucher) && Keychain.get(cleToucher)==="suivi"
-const key="monbus.nantes.v1"+(profil ? "."+encodeURIComponent(profil) : "")
-const nouveau=!!profil && !Keychain.contains(key)
-let trajet: Trajet =Keychain.contains(key)?JSON.parse(Keychain.get(key)):
-  {line:"C6",name:"Couchant",slug:"couchant",dest:"Hermeland"}
+const key="monbus.nantes.v1."+encodeURIComponent(profil)
+let selection: Trajet | undefined = Keychain.contains(key) ? JSON.parse(Keychain.get(key)) : undefined
 const base="https://nantes-mobilite.fr/"
 function normal(s: unknown){return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
 function routes(html: string): Arret[][]{
@@ -63,7 +68,7 @@ async function choix(title: string, options: string[]){
 async function modifier(){
   const a=new Alert()
   a.title="Choisir une ligne"
-  a.addTextField("Ex. C6",trajet.line)
+  a.addTextField("Numéro de ligne",selection?.line ?? "")
   a.addAction("Continuer")
   a.addCancelAction("Annuler")
   if(await a.presentAlert()<0)return
@@ -78,8 +83,9 @@ async function modifier(){
   const stops=list.slice(0,-1)
   const stop=stops[await choix("Arrêt de départ",stops.map(s=>s.name))]
   if(!stop)return
-  trajet={line,name:stop.name,slug:stop.slug,dest:list[list.length-1].name}
+  const trajet={line,name:stop.name,slug:stop.slug,dest:list[list.length-1].name}
   Keychain.set(key,JSON.stringify(trajet))
+  selection=trajet
 }
 const cleFond="monbus.fond.v1."+encodeURIComponent(profil)
 const themes=[
@@ -121,19 +127,19 @@ async function changerFond(){
   Keychain.set(cleFond,valeur)
   fond=valeur
 }
-function nomCourt(){
+function nomCourt(trajet: Trajet){
   const lettres=Array.from(trajet.name)
   return trajet.alias || (lettres.length<=8?trajet.name:lettres.slice(0,7).join("").trim()+"…")
 }
-function sensCourt(){
+function sensCourt(trajet: Trajet){
   return trajet.sens || Array.from(trajet.dest).slice(0,4).join("").trim()
 }
-async function renommer(){
+async function renommer(trajet: Trajet){
   const a=new Alert()
   a.title="Libellés du widget rond"
   a.message=trajet.name+" → "+trajet.dest+"\nArrêt (8 caractères), puis direction (4). Laisse vide pour le choix automatique."
-  a.addTextField("Arrêt · "+nomCourt(),trajet.alias || "")
-  a.addTextField("Sens · "+sensCourt(),trajet.sens || "")
+  a.addTextField("Arrêt · "+nomCourt(trajet),trajet.alias || "")
+  a.addTextField("Sens · "+sensCourt(trajet),trajet.sens || "")
   a.addAction("Enregistrer")
   a.addCancelAction("Annuler")
   if(await a.presentAlert()<0)return
@@ -167,16 +173,17 @@ async function lienSuivi(t: Trajet){
 let afficher=true
 if(!config.runsInWidget){
   const raccourci=args.queryParameters?.action
-  const action=nouveau ? 2 : raccourci==="suivi" ? 1 : raccourci==="horaires" ? 0 : await choix((profil ? profil+"\n" : "")+trajet.line+" · "+trajet.name+" → "+trajet.dest,[
+  const trajet=selection
+  const action=!trajet ? 2 : raccourci==="suivi" ? 1 : raccourci==="horaires" ? 0 : await choix(profil+"\n"+trajet.line+" · "+trajet.name+" → "+trajet.dest,[
     "Voir les horaires","Suivre la ligne en direct","Changer de trajet","Changer la couleur","Abréger l’arrêt et le sens",
     "Toucher du petit widget et de l’écran verrouillé"
   ])
   afficher=action>=0 && action!==1
   try{
-    if(action===1)await Safari.open(await lienSuivi(trajet))
+    if(action===1 && trajet)await Safari.open(await lienSuivi(trajet))
     else if(action===2)await modifier()
     else if(action===3)await changerFond()
-    else if(action===4)await renommer()
+    else if(action===4 && trajet)await renommer(trajet)
     else if(action===5){
       const option=await choix("Pour retrouver ce menu, ajoute |menu à la fin du paramètre du widget.",[
         "Ouvrir le menu"+(!direct?" ✓":""),
@@ -206,8 +213,9 @@ const url=URLScheme.forRunningScript()
 const menu=url+(url.includes("?")?"&":"?")+"profil="+encodeURIComponent(profil)
 const suivi=menu+"&action=suivi"
 const horaires=menu+"&action=horaires"
-const large=!compact && !verrou && !nouveau
-w.url = large ? horaires : direct && !nouveau && !forcerMenu ? suivi : menu
+const trajet=selection
+const large=!compact && !verrou && !!trajet
+w.url = large ? horaires : direct && trajet && !forcerMenu ? suivi : menu
 let contenu: ListWidget | WidgetStack = w
 if(large){
   const rang=w.addStack()
@@ -243,24 +251,7 @@ function ligne(s: string, size: number, color=texte) {
   l.lineLimit = 1
   l.minimumScaleFactor = 0.65
 }
-const titre=trajet.line+" → "+trajet.dest
-function verrouille(bus: Passage[], heure: string | null, message: string){
-  const premier=bus.length?bus[0].time+(bus[0].realtime?"":"*"):message
-  if(format==="accessoryInline"){
-    ligne(titre+" · "+premier,12)
-  }else if(format==="accessoryCircular"){
-    contenu.addSpacer()
-    ligne(nomCourt(),10)
-    ligne(trajet.line+"→"+sensCourt(),10)
-    ligne(bus.length?premier:"—",13)
-    contenu.addSpacer()
-  }else{
-    ligne(titre,13)
-    ligne(bus.length?bus.map(p=>p.time+(p.realtime?"":"*")).join(" · "):message,15)
-    ligne(trajet.name+(heure?" · MAJ "+heure:""),10)
-  }
-}
-if(profil && !Keychain.contains(key)){
+if(!trajet){
   if(format==="accessoryCircular") ligne("Régler",11)
   else if(verrou) ligne("Configurer "+profil,12)
   else {
@@ -270,6 +261,23 @@ if(profil && !Keychain.contains(key)){
     ligne("choisir le trajet",14)
   }
 } else {
+const titre=trajet.line+" → "+trajet.dest
+const verrouille = (bus: Passage[], heure: string | null, message: string) => {
+  const premier=bus.length?bus[0].time+(bus[0].realtime?"":"*"):message
+  if(format==="accessoryInline"){
+    ligne(titre+" · "+premier,12)
+  }else if(format==="accessoryCircular"){
+    contenu.addSpacer()
+    ligne(nomCourt(trajet),10)
+    ligne(trajet.line+"→"+sensCourt(trajet),10)
+    ligne(bus.length?premier:"—",13)
+    contenu.addSpacer()
+  }else{
+    ligne(titre,13)
+    ligne(bus.length?bus.map(p=>p.time+(p.realtime?"":"*")).join(" · "):message,15)
+    ligne(trajet.name+(heure?" · MAJ "+heure:""),10)
+  }
+}
 if(!verrou){
   ligne(titre,compact?14:15,accent)
   contenu.addSpacer(2)
@@ -315,5 +323,6 @@ try {
 w.refreshAfterDate = new Date(Date.now()+300000)
 Script.setWidget(w)
 if (!config.runsInWidget) await w.presentSmall()
+}
 }
 Script.complete()
