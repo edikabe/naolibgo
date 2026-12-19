@@ -196,6 +196,78 @@ test("shows matching live departures and marks scheduled times", async () => {
   );
 });
 
+test("shows grouped line variants only for the selected destination", async () => {
+  const trip = JSON.stringify({
+    line: "1",
+    lines: ["1", "1B"],
+    name: "Commerce",
+    slug: "commerce",
+    dest: "Beaulieu",
+  });
+  const texts = await runScript(
+    payload([
+      {
+        line: "1",
+        destination: "Beaulieu",
+        time: "13:10",
+        minutes: 5,
+        realtime: true,
+      },
+      {
+        line: "1B",
+        destination: "Beaulieu",
+        time: "13:12",
+        minutes: 7,
+        realtime: true,
+      },
+      {
+        line: "1",
+        destination: "François Mitterrand",
+        time: "13:14",
+        minutes: 9,
+        realtime: true,
+      },
+      {
+        line: "2",
+        destination: "Beaulieu",
+        time: "13:16",
+        minutes: 11,
+        realtime: true,
+      },
+    ]),
+    "Travail",
+    { "monbus.nantes.v1.Travail": trip },
+  );
+  assert.ok(texts.includes("13:10"));
+  assert.ok(texts.includes("13:12"));
+  assert.ok(
+    !texts.some((text) => text.includes("13:14") || text.includes("13:16")),
+  );
+});
+
+test("matches a selected destination when the API combines it with another terminal", async () => {
+  const trip = JSON.stringify({
+    line: "1",
+    name: "Bd de Doulon",
+    slug: "bd-de-doulon",
+    dest: "Beaujoire",
+  });
+  const texts = await runScript(
+    payload([
+      {
+        line: "1",
+        destination: "Beaujoire / Babinière",
+        time: "17:37",
+        minutes: 1,
+        realtime: true,
+      },
+    ]),
+    "Travail",
+    { "monbus.nantes.v1.Travail": trip },
+  );
+  assert.ok(texts.includes("17:37"));
+});
+
 test("marks the selected line when an active incident affects it", async () => {
   const data = payload([]);
   data.alerts = [
