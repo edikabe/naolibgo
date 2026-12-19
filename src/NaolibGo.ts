@@ -311,7 +311,7 @@ if (!profil || profil.toLowerCase() === "|menu") {
     const directions = [...new Set(listes.map(({ list }) => list.at(-1)?.name))]
       .filter((direction): direction is string => Boolean(direction))
       .sort((a, b) => a.localeCompare(b, "fr", { sensitivity: "base" }));
-    const direction = directions[await choix(`Direction ${line}`, directions)];
+    const direction = directions[await choix("Destination", directions)];
     if (!direction) return;
     const arrets = new Map<string, { stop: Arret; variantes: Set<string> }>();
     for (const { list, variante } of listes) {
@@ -326,7 +326,7 @@ if (!profil || profil.toLowerCase() === "|menu") {
     const choisi =
       options[
         await choix(
-          "Arrêt de départ",
+          "Mon arrêt",
           options.map(({ stop }) => stop.name),
         )
       ];
@@ -343,8 +343,8 @@ if (!profil || profil.toLowerCase() === "|menu") {
   }
   const cleFond = `monbus.fond.v1.${encodeURIComponent(profil)}`;
   const themes = [
-    ["🌙 Bleu nuit · par défaut", "#102338", "#75ECCA", "#ABC3DA", "#FFCF85"],
-    ["🌲 Forêt", "#103D32", "#9CF7C0", "#B9DECD", "#FFD08A"],
+    ["🌲 Forêt · par défaut", "#103D32", "#B6FFBE", "#C4DFCE", "#FFD08A"],
+    ["🌙 Bleu nuit", "#102338", "#75ECCA", "#ABC3DA", "#FFCF85"],
     ["🍇 Prune", "#41224F", "#FFC0EC", "#DFC6EA", "#FFD18B"],
     ["🌊 Océan", "#093D68", "#87EDFF", "#C0DCF5", "#FFDC96"],
     ["🍒 Cerise", "#641F38", "#FFC6CD", "#FAD1DD", "#FFE098"],
@@ -459,42 +459,37 @@ if (!profil || profil.toLowerCase() === "|menu") {
   if (!config.runsInWidget) {
     const raccourci = args.queryParameters?.action;
     const trajet = selection;
+    const actions = {
+      horaires: "Voir les horaires",
+      suivi: "Suivre la ligne en direct",
+      trafic: "En savoir plus · info trafic",
+      arret: "Changer mon arrêt",
+      couleur: "Changer la couleur",
+      toucher: "Toucher du petit widget et de l’écran verrouillé",
+      libelles: "Renommer l’arrêt et le sens",
+    };
     const action = !trajet
-      ? 2
-      : raccourci === "suivi"
-        ? 1
-        : raccourci === "horaires"
-          ? 0
-          : await choix(
-              profil +
-                "\n" +
-                trajet.line +
-                " · " +
-                trajet.name +
-                " → " +
-                trajet.dest,
-              [
-                "Voir les horaires",
-                "Suivre la ligne en direct",
-                "Changer de trajet",
-                "Changer la couleur",
-                "Abréger l’arrêt et le sens",
-                "Toucher du petit widget et de l’écran verrouillé",
-                "En savoir plus · info trafic",
-              ],
-            );
-    afficher = action >= 0 && action !== 1;
+      ? "arret"
+      : raccourci === "suivi" || raccourci === "horaires"
+        ? raccourci
+        : Object.keys(actions)[
+            await choix(
+              `${profil}\n${trajet.line} · ${trajet.name} → ${trajet.dest}`,
+              Object.values(actions),
+            )
+          ];
+    afficher = !!action && action !== "suivi";
     try {
-      if (action === 1 && trajet) Safari.open(await lienSuivi(trajet));
-      else if (action === 2) await modifier();
-      else if (action === 3) await changerFond();
-      else if (action === 4 && trajet) await renommer(trajet);
-      else if (action === 6 && trajet)
+      if (action === "suivi" && trajet) Safari.open(await lienSuivi(trajet));
+      else if (action === "trafic" && trajet)
         Safari.open(
           "https://nantes-mobilite.fr/info-trafic?ligne=" +
             encodeURIComponent(trajet.line),
         );
-      else if (action === 5) {
+      else if (action === "arret") await modifier();
+      else if (action === "couleur") await changerFond();
+      else if (action === "libelles" && trajet) await renommer(trajet);
+      else if (action === "toucher") {
         const option = await choix(
           "Pour retrouver ce menu, ajoute |menu à la fin du paramètre du widget.",
           [
@@ -508,15 +503,15 @@ if (!profil || profil.toLowerCase() === "|menu") {
       }
     } catch (e) {
       const a = new Alert();
-      a.title = [
-        "",
-        "Suivi indisponible",
-        "Trajet inchangé",
-        "Couleur inchangée",
-        "Nom inchangé",
-        "Action inchangée",
-        "Action indisponible",
-      ][action];
+      const erreurs: Record<string, string> = {
+        suivi: "Suivi indisponible",
+        trafic: "Action indisponible",
+        arret: "Trajet inchangé",
+        couleur: "Couleur inchangée",
+        toucher: "Action inchangée",
+        libelles: "Nom inchangé",
+      };
+      a.title = erreurs[action];
       a.message = String(e);
       a.addAction("OK");
       await a.presentAlert();
@@ -528,9 +523,10 @@ if (!profil || profil.toLowerCase() === "|menu") {
     const w = new ListWidget();
     const format = config.widgetFamily || "small";
     const verrou = format.startsWith("accessory");
-    const compact = format === "small";
+    const moyen = format === "medium";
+    const grand = format === "large" || format === "extraLarge";
     if (!verrou) w.backgroundColor = new Color(fond);
-    const marge = verrou ? 0 : compact ? 10 : 13;
+    const marge = verrou ? 0 : grand ? 20 : moyen ? 13 : 14;
     w.setPadding(marge, marge, marge, marge);
     const url = URLScheme.forRunningScript();
     const menu =
@@ -541,53 +537,59 @@ if (!profil || profil.toLowerCase() === "|menu") {
     const suivi = `${menu}&action=suivi`;
     const horaires = `${menu}&action=horaires`;
     const trajet = selection;
-    const large = !compact && !verrou && !!trajet;
-    w.url = large ? horaires : direct && trajet && !forcerMenu ? suivi : menu;
-    let contenu: ListWidget | WidgetStack = w;
-    if (large) {
+    w.url =
+      (moyen || grand) && trajet
+        ? horaires
+        : direct && trajet && !forcerMenu
+          ? suivi
+          : menu;
+    function rangee() {
       const rang = w.addStack();
       rang.layoutHorizontally();
       rang.centerAlignContent();
-      contenu = rang.addStack();
-      contenu.layoutVertically();
-      contenu.url = horaires;
-      rang.addSpacer();
-      const boutons = rang.addStack();
-      boutons.layoutVertically();
-      function bouton(libelle: string, lien: string, couleur: string) {
-        const zone = boutons.addStack();
-        zone.url = lien;
-        zone.backgroundColor = new Color(couleur, 0.14);
-        zone.cornerRadius = 11;
-        zone.setPadding(12, 10, 12, 10);
-        const label = zone.addText(libelle);
-        label.font = Font.boldSystemFont(13);
-        label.textColor = new Color(couleur);
-        label.lineLimit = 1;
-        label.minimumScaleFactor = 0.8;
-      }
-      bouton("Suivi direct ↗", suivi, accent);
-      boutons.addSpacer(8);
-      bouton("⚙ Réglages", menu, texte);
+      return rang;
     }
     function ligne(
       s: string,
-      size: number,
+      font: Font,
       color = texte,
-      parent: ListWidget | WidgetStack = contenu,
+      parent: ListWidget | WidgetStack = w,
     ) {
       const l = parent.addText(s);
-      l.font = Font.boldSystemFont(size);
+      l.font = font;
       if (!verrou) l.textColor = new Color(color);
       if (format === "accessoryCircular") l.centerAlignText();
       l.lineLimit = 1;
       l.minimumScaleFactor = 0.65;
     }
+    function boutons(rang: WidgetStack) {
+      function bouton(libelle: string, lien: string, couleur: string) {
+        const zone = rang.addStack();
+        zone.url = lien;
+        zone.backgroundColor = new Color(couleur, 0.14);
+        zone.cornerRadius = 11;
+        const marge = grand ? 12 : 8;
+        zone.setPadding(marge, 10, marge, 10);
+        if (grand) zone.addSpacer();
+        ligne(libelle, Font.boldSystemFont(grand ? 14 : 13), couleur, zone);
+        if (grand) zone.addSpacer();
+      }
+      bouton(grand ? "Suivi direct ↗" : "Suivi ↗", suivi, accent);
+      rang.addSpacer(8);
+      bouton("Réglages", menu, texte);
+    }
     function pied(s: string, color = texte) {
-      const rang = contenu.addStack();
-      rang.layoutHorizontally();
-      rang.centerAlignContent();
-      ligne(s, 11, color, rang);
+      w.addSpacer();
+      if (grand) {
+        boutons(rangee());
+        w.addSpacer(10);
+      }
+      const rang = rangee();
+      ligne(s, Font.systemFont(12), color, rang);
+      if (moyen) {
+        rang.addSpacer();
+        boutons(rang);
+      }
       if (
         "addRefreshButton" in rang &&
         typeof rang.addRefreshButton === "function"
@@ -597,13 +599,14 @@ if (!profil || profil.toLowerCase() === "|menu") {
       }
     }
     if (!trajet) {
-      if (format === "accessoryCircular") ligne("Régler", 11);
-      else if (verrou) ligne(`Configurer ${profil}`, 12);
+      if (format === "accessoryCircular")
+        ligne("Régler", Font.boldSystemFont(11));
+      else if (verrou) ligne(`Configurer ${profil}`, Font.boldSystemFont(12));
       else {
-        ligne(profil, 18, accent);
-        contenu.addSpacer();
-        ligne("Toucher pour", 14);
-        ligne("choisir le trajet", 14);
+        ligne(profil, Font.boldSystemFont(18), accent);
+        w.addSpacer();
+        ligne("Toucher pour", Font.systemFont(14));
+        ligne("choisir le trajet", Font.systemFont(14));
       }
     } else {
       let incident = false;
@@ -627,7 +630,7 @@ if (!profil || profil.toLowerCase() === "|menu") {
       } catch (e) {
         console.log(String(e));
       }
-      const titre = `${(incident ? "⚠️ " : "") + trajet.line} → ${trajet.dest}`;
+      const titre = `${verrou && incident ? "⚠️ " : ""}${trajet.line} → ${trajet.dest}`;
       const verrouille = (
         bus: Passage[],
         heure: string | null,
@@ -637,32 +640,48 @@ if (!profil || profil.toLowerCase() === "|menu") {
           ? bus[0].time + (bus[0].realtime ? "" : "*")
           : message;
         if (format === "accessoryInline") {
-          ligne(`${titre} · ${premier}`, 12);
+          ligne(`${titre} · ${premier}`, Font.boldSystemFont(12));
         } else if (format === "accessoryCircular") {
-          contenu.addSpacer();
-          ligne(nomCourt(trajet), 10);
+          w.addSpacer();
+          ligne(nomCourt(trajet), Font.boldSystemFont(10));
           ligne(
             `${(incident ? "⚠️ " : "") + trajet.line}→${sensCourt(trajet)}`,
-            10,
+            Font.boldSystemFont(10),
           );
-          ligne(bus.length ? premier : "—", 13);
-          contenu.addSpacer();
+          ligne(bus.length ? premier : "—", Font.boldSystemFont(13));
+          w.addSpacer();
         } else {
-          ligne(titre, 13);
+          ligne(titre, Font.boldSystemFont(13));
           ligne(
             bus.length
               ? bus.map((p) => p.time + (p.realtime ? "" : "*")).join(" · ")
               : message,
-            15,
+            Font.boldSystemFont(15),
           );
-          ligne(trajet.name + (heure ? ` · MAJ ${heure}` : ""), 10);
+          ligne(
+            trajet.name + (heure ? ` · MAJ ${heure}` : ""),
+            Font.boldSystemFont(10),
+          );
         }
       };
       if (!verrou) {
-        ligne(titre, compact ? 14 : 15, accent);
-        contenu.addSpacer(2);
-        ligne(trajet.name, compact ? 12 : 13);
-        contenu.addSpacer();
+        const entete = rangee();
+        ligne(
+          titre,
+          Font.boldSystemFont(grand ? 20 : moyen ? 16 : 14),
+          accent,
+          entete,
+        );
+        if (incident) {
+          entete.addSpacer();
+          const symbole = SFSymbol.named("exclamationmark.triangle.fill");
+          const icone = entete.addImage(symbole.image);
+          icone.imageSize = new Size(15, 15);
+          icone.tintColor = new Color(alerte);
+        }
+        w.addSpacer(2);
+        ligne(trajet.name, Font.systemFont(grand ? 17 : 14));
+        w.addSpacer();
       }
       try {
         const r = new Request(
@@ -705,17 +724,45 @@ if (!profil || profil.toLowerCase() === "|menu") {
         const heure = d.updated.slice(11, 16);
         if (verrou) verrouille(bus, heure, "Aucun passage");
         else {
-          if (bus.length) {
-            ligne(horaire(bus[0]), compact ? 29 : 34);
-            if (bus.length > 1)
+          if (!bus.length) {
+            ligne("Aucun passage annoncé", Font.systemFont(grand ? 18 : 13));
+          } else if (grand) {
+            bus.forEach((passage, i) => {
+              if (i) w.addSpacer(6);
+              const rang = rangee();
               ligne(
-                (compact ? "" : "Puis ") +
-                  bus.slice(1).map(horaire).join(" · "),
-                13,
+                horaire(passage),
+                i ? Font.systemFont(21) : Font.boldSystemFont(48),
+                texte,
+                rang,
               );
-          } else ligne("Aucun passage annoncé", 13);
-          contenu.addSpacer();
-          const prevu = bus.some((p) => !p.realtime);
+              rang.addSpacer();
+              ligne(
+                passage.realtime ? "Temps réel" : "Prévu",
+                Font.systemFont(14),
+                passage.realtime ? secondaire : alerte,
+                rang,
+              );
+            });
+          } else {
+            const rang = moyen ? rangee() : w;
+            ligne(
+              horaire(bus[0]),
+              Font.boldSystemFont(moyen ? 34 : 32),
+              texte,
+              rang,
+            );
+            if (bus.length > 1) {
+              if (moyen) rang.addSpacer();
+              ligne(
+                `Puis ${bus.slice(1).map(horaire).join(" · ")}`,
+                Font.systemFont(moyen ? 16 : 14),
+                texte,
+                rang,
+              );
+            }
+          }
+          const prevu = !grand && bus.some((p) => !p.realtime);
           pied(
             `${prevu ? "* Prévu · " : ""}MAJ ${heure}`,
             prevu ? alerte : secondaire,
@@ -725,15 +772,12 @@ if (!profil || profil.toLowerCase() === "|menu") {
         console.log(String(e));
         if (verrou) verrouille([], null, "Indisponible");
         else {
-          const t = contenu.addText(
-            String(e instanceof Error ? e.message || e : e),
-          );
+          const t = w.addText(String(e instanceof Error ? e.message || e : e));
           t.font = Font.systemFont(12);
           t.textColor = new Color(alerte);
           t.lineLimit = 2;
-          contenu.addSpacer();
           pied(
-            !large && w.url === suivi
+            w.url === suivi
               ? "Toucher pour le suivi"
               : "Toucher pour réessayer",
           );

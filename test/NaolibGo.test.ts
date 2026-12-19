@@ -8,6 +8,7 @@ const source = fs.readFileSync(
   "utf8",
 );
 
+type LabelStyle = { font: string | null; textColor: { value: string } | null };
 const storedTrip = JSON.stringify({
   line: "C6",
   name: "Couchant",
@@ -26,7 +27,11 @@ async function runScript(
     html?: Record<string, string>;
     sheetChoices?: number[];
     sheets?: string[][];
+    openedUrls?: string[];
     refreshButtons?: string[];
+    links?: string[];
+    styles?: LabelStyle[];
+    icons?: { symbol: string; tintColor?: { value: string } }[];
     widgetFamily?: string;
   } = {},
 ): Promise<string[]> {
@@ -38,20 +43,30 @@ async function runScript(
     }
     addText(text: unknown) {
       texts.push(String(text));
-      return {
+      const label = {
         font: null,
         textColor: null,
         lineLimit: 0,
         minimumScaleFactor: 1,
       };
+      hooks.styles?.push(label);
+      return label;
     }
     addSpacer() {}
     setPadding() {}
     async presentSmall() {}
   }
   class WidgetStack extends ListWidget {
+    set url(value: string) {
+      hooks.links?.push(value);
+    }
     layoutHorizontally() {}
     centerAlignContent() {}
+    addImage(symbol: string) {
+      const icon = { symbol };
+      hooks.icons?.push(icon);
+      return icon;
+    }
     addRefreshButton(title: string) {
       hooks.refreshButtons?.push(title);
     }
@@ -101,15 +116,20 @@ async function runScript(
     },
     Request,
     Alert,
-    Safari: { open() {} },
+    Safari: { open: (url: string) => hooks.openedUrls?.push(url) },
     ListWidget,
+    SFSymbol: { named: (image: string) => ({ image }) },
+    Size: class {},
     Color: class {
       value: string;
       constructor(value: string) {
         this.value = value;
       }
     },
-    Font: { boldSystemFont: (size) => size, systemFont: (size) => size },
+    Font: {
+      boldSystemFont: (size) => `bold ${size}`,
+      systemFont: (size) => `regular ${size}`,
+    },
     URLScheme: { forRunningScript: () => "scriptable://run" },
     Script: { setWidget() {}, complete() {} },
     console: { log() {} },
@@ -175,6 +195,32 @@ const payload = (next: Departure[]) => ({
   alerts: [] as { lines: string[]; ended: boolean }[],
 });
 
+test("puts travel information before settings and opens traffic for the selected line", async () => {
+  const sheets: string[][] = [];
+  const openedUrls: string[] = [];
+  await runScript(
+    payload([]),
+    "",
+    undefined,
+    [],
+    false,
+    { profil: "Travail" },
+    { sheets, sheetChoices: [2], openedUrls },
+  );
+  assert.deepEqual(sheets[0], [
+    "Voir les horaires",
+    "Suivre la ligne en direct",
+    "En savoir plus · info trafic",
+    "Changer mon arrêt",
+    "Changer la couleur",
+    "Toucher du petit widget et de l’écran verrouillé",
+    "Renommer l’arrêt et le sens",
+  ]);
+  assert.deepEqual(openedUrls, [
+    "https://nantes-mobilite.fr/info-trafic?ligne=C6",
+  ]);
+});
+
 test("keeps category labels separate from the bus line sort key", async () => {
   const sheets: string[][] = [];
   const requests: string[] = [];
@@ -238,6 +284,77 @@ test("adds a refresh button to configured home screen widgets", async () => {
   assert.deepEqual(refreshButtons, []);
 });
 
+test("matches the catalogue typography and colours on the small widget", async () => {
+  const styles: LabelStyle[] = [];
+  const data = payload(
+    ["08:12", "08:22", "08:32"].map((time, index) => ({
+      line: "C6",
+      destination: "Hermeland",
+      time,
+      minutes: 7 + 10 * index,
+      realtime: true,
+    })),
+  );
+  const texts = await runScript(
+    data,
+    undefined,
+    undefined,
+    [],
+    true,
+    {},
+    { styles },
+  );
+  assert.deepEqual(
+    styles.map(({ font, textColor }, i) => [texts[i], font, textColor?.value]),
+    [
+      ["C6 → Hermeland", "bold 14", "#B6FFBE"],
+      ["Couchant", "regular 14", "#FFFFFF"],
+      ["08:12", "bold 32", "#FFFFFF"],
+      ["Puis 08:22 · 08:32", "regular 14", "#FFFFFF"],
+      [`MAJ ${data.updated.slice(11, 16)}`, "regular 12", "#C4DFCE"],
+    ],
+  );
+});
+
+test("adapts the departures to wider widgets and keeps both actions and refresh", async () => {
+  const data = payload(
+    ["22:05", "22:15", "22:25"].map((time, i) => ({
+      line: "C6",
+      destination: "Hermeland",
+      time,
+      minutes: 3 + i * 10,
+      realtime: i !== 2,
+    })),
+  );
+  for (const widgetFamily of ["medium", "large", "extraLarge"]) {
+    const links: string[] = [];
+    const refreshButtons: string[] = [];
+    const texts = await runScript(
+      data,
+      undefined,
+      undefined,
+      [],
+      true,
+      {},
+      {
+        widgetFamily,
+        links,
+        refreshButtons,
+      },
+    );
+    const departures =
+      widgetFamily === "medium"
+        ? ["22:05", "Puis 22:15 · 22:25*"]
+        : ["22:05", "Temps réel", "22:15", "Temps réel", "22:25*", "Prévu"];
+    assert.deepEqual(texts.slice(2, 2 + departures.length), departures);
+    assert.deepEqual(links, [
+      "scriptable://run?profil=Travail&action=suivi",
+      "scriptable://run?profil=Travail",
+    ]);
+    assert.deepEqual(refreshButtons, ["↻"]);
+  }
+});
+
 test("shows matching live departures and marks scheduled times", async () => {
   const texts = await runScript(
     payload([
@@ -280,7 +397,7 @@ test("shows matching live departures and marks scheduled times", async () => {
     ]),
   );
   assert.ok(texts.includes("13:10"));
-  assert.ok(texts.includes("13:20*"));
+  assert.ok(texts.includes("Puis 13:20*"));
   assert.ok(
     !texts.some(
       (text) =>
@@ -334,7 +451,7 @@ test("shows grouped line variants only for the selected destination", async () =
     { "monbus.nantes.v1.Travail": trip },
   );
   assert.ok(texts.includes("13:10"));
-  assert.ok(texts.includes("13:12"));
+  assert.ok(texts.includes("Puis 13:12"));
   assert.ok(
     !texts.some((text) => text.includes("13:14") || text.includes("13:16")),
   );
@@ -370,15 +487,53 @@ test("marks the selected line when an active incident affects it", async () => {
     { lines: ["C6"], ended: false },
     { lines: ["C6"], ended: true },
   ];
-  const texts = await runScript(data);
-  assert.ok(texts.some((text) => text.includes("⚠️ C6 → Hermeland")));
+  const icons = [];
+  const texts = await runScript(
+    data,
+    undefined,
+    undefined,
+    [],
+    true,
+    {},
+    { icons },
+  );
+  assert.equal(texts[0], "C6 → Hermeland");
+  assert.equal(icons.length, 1);
+  assert.equal(icons[0].symbol, "exclamationmark.triangle.fill");
+  assert.equal(icons[0].tintColor.value, "#FFD08A");
+
+  const inline = await runScript(
+    data,
+    undefined,
+    undefined,
+    [],
+    true,
+    {},
+    {
+      widgetFamily: "accessoryInline",
+    },
+  );
+  assert.match(inline[0], /^⚠️ C6 → Hermeland/);
 });
 
 test("does not mark the selected line for unrelated incidents", async () => {
   const data = payload([]);
-  data.alerts = [{ lines: ["C1"], ended: false }];
-  const texts = await runScript(data);
-  assert.ok(!texts.some((text) => text.includes("⚠️")));
+  data.alerts = [
+    { lines: ["C1"], ended: false },
+    { lines: ["C6"], ended: true },
+  ];
+  const icons = [];
+  const texts = await runScript(
+    data,
+    undefined,
+    undefined,
+    [],
+    true,
+    {},
+    { icons },
+  );
+  assert.deepEqual(icons, []);
+  assert.equal(texts[0], "C6 → Hermeland");
 });
 
 test("rejects stale departure data", async () => {
