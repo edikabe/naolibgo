@@ -4,6 +4,13 @@
 
 Un script pour [Scriptable](https://scriptable.app) qui affiche les prochains passages du réseau Naolib dans un widget iOS, sur l’écran d’accueil ou l’écran verrouillé. **iOS 17 minimum** est requis.
 
+<p align="center">
+  <img src="docs/horaires.svg" width="45%" alt="Grand widget NaolibGo avec les prochains passages du C6 et une alerte trafic">
+  <img src="docs/profils.svg" width="45%" alt="Trois widgets indépendants avec les thèmes Pêche, Prune et Océan">
+  <br>
+  <em>Maquettes du grand widget et de plusieurs profils sur l’écran d’accueil. Horaires fictifs.</em>
+</p>
+
 ## Fonctionnalités
 
 - Récupère les prochains passages pour une ligne, un arrêt et une destination choisis.
