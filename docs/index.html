@@ -7,27 +7,183 @@
   <meta name="description" content="Installez NaolibGo, un widget non officiel pour iPhone qui affiche les prochains passages du réseau Naolib à Nantes, sur l’écran d’accueil ou l’écran verrouillé.">
   <link rel="canonical" href="https://edikabe.github.io/naolibgo/">
   <style>
-    :root { color-scheme: light dark; font: 110%/1.5 system-ui, sans-serif; }
-    body { max-width: 38rem; margin: auto; padding: 1.5rem; }
-    li { margin-block: 1rem; }
-    .download { display: inline-block; margin-block: .5rem; padding: .65rem 1rem; border-radius: .5rem; background: #103d32; color: white; }
+    :root { color-scheme: light dark; font: 110%/1.5 system-ui, sans-serif; color: #172f29; background: #f7f6f0; }
+    body { max-width: 58rem; margin: auto; padding: 0 5vw 3rem; }
+    header, footer, .links { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; font-size: .9rem; }
+    header, footer { justify-content: space-between; }
+    header { padding: 1.4rem 0; border-bottom: 1px solid #d5dad1; }
+    footer { margin-top: 3rem; padding-top: 1.4rem; border-top: 1px solid #d5dad1; }
+    header b { font-size: 1.1rem; letter-spacing: -.04em; }
+    header b::before { content: '✳'; color: #dc5128; margin-right: .4rem; }
+    a { color: inherit; text-underline-offset: .2em; }
+    h1, h2 { margin: 0; line-height: 1.05; letter-spacing: -.055em; text-wrap: balance; }
+    h1 { margin: clamp(2rem, 7vw, 5rem) 0 1.6rem; font-size: clamp(2rem, 6vw, 4rem); }
+    h1 span { color: #dc5128; }
+    h2 { font-size: clamp(2rem, 4vw, 2.6rem); }
+    article { display: grid; grid-template-columns: 1fr 1.1fr; overflow: hidden; border-radius: 1.6rem; background: white; }
+    .info { align-self: center; padding: clamp(1.4rem, 5vw, 3.5rem); }
+    .category { font: bold .8rem ui-monospace, monospace; color: #43675c; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 1rem; }
+    .links { margin-top: 2rem; font-weight: 600; }
+    .download { background: #153f33; color: white; border-radius: 2rem; padding: .8rem 1.3rem; text-decoration: none; }
+    .download:hover { background: #276451; }
+    .preview { position: relative; display: grid; place-items: center; overflow: hidden; background: #a4e5be; min-height: 16rem; }
+    .preview svg { position: absolute; width: 100%; height: 100%; }
+    .widget { position: relative; width: 10rem; padding: 1.25rem; transform: rotate(-5deg); color: white; background: #103d32; border-radius: 2.6rem; box-shadow: 0 1.3rem 2rem #103d3240; line-height: 1.35; }
+    .widget b { color: #b6ffbe; }
+    .widget strong { display: block; margin-top: 1.2rem; font-size: 2.3rem; letter-spacing: -.05em; }
+    .widget small { display: flex; justify-content: space-between; margin-top: 1rem; color: #c4dfce; }
+    section { margin: clamp(2.5rem, 7vw, 5rem) auto 0; scroll-margin-top: 1.5rem; }
+    .heading { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: 1.6rem; }
+    nav { display: none; gap: .6rem; }
+    button { font: inherit; font-size: 1.3rem; width: 2.7rem; height: 2.7rem; border: 1px solid; border-radius: 50%; color: inherit; background: transparent; cursor: pointer; }
+    button:enabled:hover { background: #276451; color: white; }
+    button:disabled { opacity: .3; cursor: default; }
+    .gallery { display: flex; gap: 1rem; }
+    figure { flex: 1; min-width: 0; margin: 0; }
+    figure img { display: block; width: 100%; height: auto; border-radius: 1.6rem; }
+    figcaption { margin-top: 1rem; font-size: .95rem; }
+    figcaption p { margin: .5rem 0 0; }
+    #installation { max-width: 42rem; }
+    @media (prefers-reduced-motion: no-preference) { .gallery { scroll-behavior: smooth; } }
+    ol { padding: 0; margin: 1.6rem 0; }
+    li { position: relative; padding: 1.5rem 0 1.5rem 3.6rem; border-top: 1px solid #d5dad1; }
+    li::marker { color: transparent; }
+    li::before { content: counter(list-item); position: absolute; left: 0; top: 1.1rem; width: 2.5rem; line-height: 2.5rem; border-radius: 50%; text-align: center; font-weight: bold; color: #153f33; background: #a4e5be; }
+    h3 { font-size: 1.25rem; line-height: 1.3; letter-spacing: -.03em; margin: 0; }
+    li p { margin: .5rem 0 0; overflow-wrap: anywhere; }
+    @media (max-width: 54rem) {
+      nav:not([hidden]) { display: flex; }
+      .gallery { overflow-x: auto; scroll-snap-type: x mandatory; }
+      figure { flex: 0 0 calc(50% - .5rem); scroll-snap-align: start; }
+    }
+    @media (max-width: 44rem) {
+      article { grid-template-columns: 100%; grid-template-rows: 14rem auto; }
+      .preview { min-height: 0; }
+      .widget { transform: scale(.8) rotate(-5deg); }
+      .links { margin-top: 1.2rem; }
+    }
+    @media (max-width: 32rem) {
+      figure { flex-basis: 100%; }
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { color: #f7f6f0; background: #10251f; }
+      article { background: #19392f; }
+      header, footer, li { border-color: #43675c; }
+      .category { color: #a4e5be; }
+      .download { color: #153f33; background: #a4e5be; }
+      .download:hover { background: #b6ffbe; }
+    }
   </style>
 </head>
 <body>
+  <header>
+    <b>Edikabe</b>
+    <a href="https://apps.apple.com/fr/app/scriptable/id1405459188">Obtenir Scriptable ↗</a>
+  </header>
   <main>
-    <h1>Installer NaolibGo sur iPhone</h1>
-    <p>NaolibGo est un widget non officiel pour les transports Naolib à Nantes. Sur l’écran d’accueil ou l’écran verrouillé, il affiche les prochains passages de votre ligne à l’arrêt choisi, en temps réel ou aux horaires prévus.</p>
-    <p>Pour l’installer, il vous faut un iPhone sous iOS 17 ou ultérieur et l’app gratuite Scriptable.</p>
-    <ol>
-      <li>Installez <a href="https://apps.apple.com/fr/app/scriptable/id1405459188">Scriptable depuis l’App Store</a>.</li>
-      <li>Dans Safari, téléchargez le fichier de la dernière version :<br>
-        <a class="download" href="https://github.com/edikabe/naolibgo/releases/latest/download/NaolibGo.scriptable">Télécharger NaolibGo.scriptable</a></li>
-      <li>Dans <strong>Fichiers → Téléchargements</strong>, maintenez le doigt sur le fichier, puis choisissez <strong>Partager → Scriptable</strong>. Confirmez l’import. Si vous avez personnalisé le code d’une ancienne copie, sauvegardez-la avant de la remplacer.</li>
-      <li>Sur l’écran d’accueil, ajoutez un widget <strong>Scriptable</strong>. Maintenez le doigt dessus et choisissez <strong>Modifier le widget</strong>. Sélectionnez <strong>NaolibGo</strong> comme script et remplissez le champ <strong>Parameter / Paramètre</strong> avec un nom, par exemple <strong>Travail</strong>. Ce nom est obligatoire, même pour un seul widget.</li>
-      <li>Touchez le widget. Pour un nouveau profil, choisissez votre ligne, votre direction et votre arrêt. Aucun trajet n’est présélectionné ; les horaires ne sont demandés qu’après ce choix.</li>
-      <li>Pour actualiser les horaires sans ouvrir le script, touchez le bouton <strong>↻</strong> en bas du widget. Ce bouton est disponible avec Scriptable sous iOS 17 ou ultérieur.</li>
-    </ol>
-    <p><a href="https://github.com/edikabe/naolibgo#readme">Profils, réglages et code source</a></p>
+    <h1>Installer NaolibGo<span>.</span></h1>
+    <article>
+      <div class="preview" aria-hidden="true">
+        <svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" fill="none" stroke-width="12">
+          <path stroke="#67c599" d="M-20 240H70L290 20V-20M110 430V355L260 205H420"/>
+          <path stroke="#f9ffce" d="M-20 12L380 412M-20 390L335 35H420"/>
+          <g stroke="#153f33" stroke-width="5" fill="white">
+            <circle cx="52" cy="84" r="10"/><circle cx="335" cy="35" r="10"/>
+            <circle cx="46" cy="324" r="10"/><circle cx="320" cy="352" r="10"/>
+          </g>
+        </svg>
+        <div class="widget">
+          <b>C6 → Hermeland</b><br>Couchant
+          <strong>08:12</strong>Puis 08:22 · 08:32
+          <small>MAJ 08:05 <span>↻</span></small>
+        </div>
+      </div>
+      <div class="info">
+        <p class="category">Widget iPhone · iOS 17+</p>
+        <h2>Les horaires Naolib à Nantes</h2>
+        <p>Sur l’écran d’accueil ou l’écran verrouillé, ce widget non officiel affiche les prochains passages à votre arrêt, en temps réel ou aux horaires prévus.</p>
+        <div class="links">
+          <a class="download" href="https://github.com/edikabe/naolibgo/releases/latest/download/NaolibGo.scriptable">Télécharger NaolibGo ↓</a>
+          <a href="#installation">Voir les étapes</a>
+        </div>
+      </div>
+    </article>
+    <section aria-labelledby="apercus">
+      <div class="heading">
+        <h2 id="apercus">En images</h2>
+        <nav hidden aria-label="Parcourir les aperçus">
+          <button aria-label="Aperçu précédent">←</button>
+          <button aria-label="Aperçu suivant">→</button>
+        </nav>
+      </div>
+      <div class="gallery">
+        <figure>
+          <img src="horaires.svg" width="440" height="500" alt="Grand widget Forêt : deux passages du C6 en temps réel, un prévu et une alerte trafic.">
+          <figcaption>
+            <h3>Les prochains passages</h3>
+            <p>Repérez les horaires prévus et les perturbations. Touchez « Suivi direct » pour suivre votre ligne sur la carte de Bus Tracker.</p>
+          </figcaption>
+        </figure>
+        <figure>
+          <img src="profils.svg" width="440" height="500" alt="Deux petits widgets Pêche et Prune au-dessus d’un widget moyen Océan, chacun avec son propre trajet.">
+          <figcaption>
+            <h3>À chaque trajet sa couleur</h3>
+            <p>Créez un profil par trajet, par exemple « Maison » et « Travail ». Pour chacun, choisissez l’un des huit thèmes ou votre propre couleur.</p>
+          </figcaption>
+        </figure>
+        <figure>
+          <img src="verrouillage.svg" width="440" height="500" alt="Écran verrouillé avec un départ au-dessus de l’heure et deux widgets, rectangulaire et rond, en dessous.">
+          <figcaption>
+            <h3>Sans déverrouiller l’iPhone</h3>
+            <p>Affichez le prochain passage au-dessus de l’heure ou jusqu’à trois en dessous. Sur le widget rond, abrégez le nom de l’arrêt et la direction.</p>
+          </figcaption>
+        </figure>
+      </div>
+      <p><small>Maquettes avec des horaires fictifs.</small></p>
+    </section>
+    <section id="installation">
+      <h2>Installation en 4 étapes</h2>
+      <ol>
+        <li>
+          <h3>Installez Scriptable</h3>
+          <p>Sur votre iPhone, installez <a href="https://apps.apple.com/fr/app/scriptable/id1405459188">Scriptable depuis l’App Store</a>. Cette app gratuite fait fonctionner le widget.</p>
+        </li>
+        <li>
+          <h3>Importez NaolibGo</h3>
+          <p>Dans Safari, téléchargez <a href="https://github.com/edikabe/naolibgo/releases/latest/download/NaolibGo.scriptable">NaolibGo.scriptable</a>. Si Safari affiche du texte, maintenez le doigt sur le lien et choisissez <strong>Télécharger le fichier lié</strong>.</p>
+          <p>Dans <strong>Fichiers → Téléchargements</strong>, maintenez le doigt sur le fichier, puis choisissez <strong>Partager → Scriptable</strong>. Si vous avez personnalisé le code d’une ancienne copie, sauvegardez-la. Confirmez ensuite l’import.</p>
+        </li>
+        <li>
+          <h3>Ajoutez le widget</h3>
+          <p>Ajoutez un widget <strong>Scriptable</strong> à votre écran d’accueil ou de verrouillage. Maintenez le doigt sur le widget, puis choisissez <strong>Modifier le widget</strong>.</p>
+          <p>Sélectionnez <strong>NaolibGo</strong> comme script. Dans <strong>Parameter / Paramètre</strong>, donnez un nom au profil, par exemple <strong>Travail</strong>. Ce nom est obligatoire, même pour un seul widget.</p>
+        </li>
+        <li>
+          <h3>Choisissez votre trajet</h3>
+          <p>Touchez le widget, puis choisissez votre ligne, votre direction et votre arrêt. Le widget ne demande les horaires qu’une fois le trajet choisi.</p>
+          <p>Sur l’écran d’accueil, touchez <strong>↻</strong> en bas du widget pour actualiser les horaires sans ouvrir le script.</p>
+        </li>
+      </ol>
+    </section>
   </main>
+  <footer>
+    <span>© 2026 <a href="https://github.com/edikabe">@edikabe</a></span>
+    <a href="https://github.com/edikabe/naolibgo#readme">Profils, réglages et code source ↗</a>
+  </footer>
+  <script>
+    const gallery = document.querySelector('.gallery');
+    const nav = document.querySelector('nav');
+    const [previous, next] = nav.querySelectorAll('button');
+    nav.hidden = false;
+    function update() {
+      previous.disabled = gallery.scrollLeft <= 1;
+      next.disabled = gallery.scrollLeft + gallery.clientWidth >= gallery.scrollWidth - 1;
+    }
+    previous.onclick = () => gallery.scrollBy(-gallery.clientWidth, 0);
+    next.onclick = () => gallery.scrollBy(gallery.clientWidth, 0);
+    gallery.addEventListener('scroll', update);
+    window.addEventListener('resize', update);
+    update();
+  </script>
 </body>
 </html>

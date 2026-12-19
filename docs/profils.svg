@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 500" width="440" height="500" font-family="-apple-system, BlinkMacSystemFont, system-ui, sans-serif" fill="white">
+  <title>Trois profils NaolibGo sur un écran d’accueil</title>
+  <desc>Exemples fictifs : deux petits widgets Pêche et Prune, puis un widget moyen Océan avec un horaire prévu marqué d’un astérisque.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#573b86"/><stop offset="1" stop-color="#ffa09a"/>
+    </linearGradient>
+    <clipPath id="screen"><rect x="30" y="36" width="380" height="780" rx="53"/></clipPath>
+  </defs>
+  <rect width="440" height="500" fill="#e0d4ff"/>
+  <path d="M22 170v28m0 30v58m0 15v58m396-115v93" stroke="#424448" stroke-width="6" stroke-linecap="round"/>
+  <rect x="22" y="28" width="396" height="796" rx="61" fill="#08090c" stroke="#62646a" stroke-width="3"/>
+  <g clip-path="url(#screen)">
+    <rect x="30" y="36" width="380" height="464" fill="url(#sky)"/>
+    <circle cx="63" cy="370" r="290" fill="#ac86e5"/>
+    <circle cx="425" cy="343" r="257" fill="#f3a5b4"/>
+    <path d="M0 245Q280 402 440 110V500H0" fill="#754f9b"/>
+    <path d="M0 440Q225 230 440 397V500H0" fill="#453172"/>
+  </g>
+  <rect x="164" y="46" width="112" height="32" rx="16" fill="#050508"/>
+  <circle cx="259" cy="62" r="6" fill="#11141d"/>
+  <circle cx="260" cy="61" r="2" fill="#252946"/>
+  <text x="86" y="68" text-anchor="middle" font-size="16" font-weight="600">8:05</text>
+  <path d="M302 68v-4h3v4zm5 0v-7h3v7zm5 0V58h3v10zm5 0V55h3v13z"/>
+  <path d="M325 59q9-8 18 0l-2 2q-7-6-14 0zm3 4q6-6 12 0l-2 2q-4-4-8 0zm3 3q3-3 6 0l-3 3z"/>
+  <rect x="348" y="56" width="23" height="12" rx="3" fill="none" stroke="white" opacity=".8"/>
+  <rect x="350" y="58" width="19" height="8" rx="1.5"/>
+  <path d="M373 60v4" stroke="white" stroke-width="2"/>
+  <g font-size="14">
+    <rect x="52" y="109" width="156" height="156" rx="33" fill="#ffe0c8"/>
+    <text x="66" y="136" fill="#822c15" font-weight="bold">1 → Beaujoire</text>
+    <g fill="black">
+      <text x="66" y="155">Commerce</text>
+      <text x="66" y="196" font-size="32" font-weight="bold" letter-spacing="-1">08:08</text>
+      <text x="66" y="215">Puis 08:14 · 08:20</text>
+      <text x="176" y="248" font-size="18">↻</text>
+    </g>
+    <text x="66" y="247" fill="#693c2b" font-size="12">MAJ 08:05</text>
+    <rect x="232" y="109" width="156" height="156" rx="33" fill="#41224f"/>
+    <text x="246" y="136" fill="#ffc0ec" font-weight="bold">C6 → Hermeland</text>
+    <text x="246" y="155">Couchant</text>
+    <text x="246" y="196" font-size="32" font-weight="bold" letter-spacing="-1">08:12</text>
+    <text x="246" y="215">Puis 08:22 · 08:32</text>
+    <text x="356" y="248" font-size="18">↻</text>
+    <text x="246" y="247" fill="#dfc6ea" font-size="12">MAJ 08:05</text>
+  </g>
+  <rect x="52" y="304" width="336" height="156" rx="33" fill="#093d68"/>
+  <text x="65" y="333" fill="#87edff" font-size="16" font-weight="bold">3 → Neustrie</text>
+  <text x="65" y="352" font-size="14">Pirmil</text>
+  <text x="65" y="398" font-size="34" font-weight="bold" letter-spacing="-1">08:10</text>
+  <text x="375" y="391" text-anchor="end" font-size="16">Puis 08:16 · 08:22*</text>
+  <text x="65" y="435" font-size="12" fill="#ffdc96">* Prévu · MAJ 08:05</text>
+  <rect x="191" y="414" width="65" height="32" rx="11" fill="#87edff" opacity=".14"/>
+  <rect x="264" y="414" width="84" height="32" rx="11" fill="white" opacity=".14"/>
+  <g font-size="13" font-weight="bold" text-anchor="middle">
+    <text x="224" y="435" fill="#87edff">Suivi ↗</text>
+    <text x="306" y="435">Réglages</text>
+  </g>
+  <text x="357" y="436" font-size="18">↻</text>
+  <g text-anchor="middle" font-size="13" font-weight="600">
+    <text x="130" y="285">Scriptable</text>
+    <text x="310" y="285">Scriptable</text>
+    <text x="220" y="480">Scriptable</text>
+  </g>
+</svg>

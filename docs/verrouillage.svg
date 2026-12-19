@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 500" width="440" height="500" font-family="-apple-system, BlinkMacSystemFont, system-ui, sans-serif" fill="white">
+  <title>NaolibGo sur l’écran verrouillé</title>
+  <desc>Exemples fictifs sur fond de Loire : départ en ligne au-dessus de l’heure, widget rectangulaire et widget rond avec le nom et la direction abrégés.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#192951"/><stop offset=".54" stop-color="#725781"/><stop offset=".83" stop-color="#ffac84"/><stop offset="1" stop-color="#ffdb92"/>
+    </linearGradient>
+    <clipPath id="screen"><rect x="30" y="36" width="380" height="780" rx="53"/></clipPath>
+  </defs>
+  <rect width="440" height="500" fill="#ffdcc2"/>
+  <path d="M22 170v28m0 30v58m0 15v58m396-115v93" stroke="#424448" stroke-width="6" stroke-linecap="round"/>
+  <rect x="22" y="28" width="396" height="796" rx="61" fill="#08090c" stroke="#62646a" stroke-width="3"/>
+  <g clip-path="url(#screen)">
+    <rect x="30" y="36" width="380" height="464" fill="url(#sky)"/>
+    <circle cx="309" cy="403" r="41" fill="#fff1bc"/>
+    <path fill="#ba7180" d="M30 408h29v-8h14v9h33v-17h11v17h37v-10h18v6h39v-10h10v13h19v-12h14v12h14v-5h28v18h40v-13h26v-14h14v10h38v54H30z"/>
+    <path fill="#604462" d="M30 429h185v-11h14v-7l22-6 22 6v14h24v-10h44v8h41v-16h30v50H30z"/>
+    <g fill="#382e50">
+      <path d="M30 414h32v10h43v-7h19v9h17v-6h23v8h50v7h196v65H30z"/>
+      <path d="M115 422l8-40h22l10 40h-10l-6-29h-10l-5 29zM102 378v-18h22v-7h23v7h11v21h-49z"/>
+      <path d="M121 363l9-38h5l11 35h-5l-8-27-7 30zM143 363l85-44 3 4-77 48z"/>
+      <path fill="none" stroke="#382e50" stroke-width="2" d="M108 363l24-36 98-7v56m-4 0h8l-4 6z"/>
+    </g>
+    <path fill="#995d77" d="M30 442h380v58H30z"/>
+    <path stroke="#ffba8d" stroke-width="3" d="M267 447h77m-90 6h44m15 0h51m-85 7h66m-85 8h55m-29 9h52m-38 10h52"/>
+    <path stroke="#633f67" stroke-width="4" d="M30 447h162m-129 8h76m-109 8h54m12 6h105m-177 6h106m8 12h92m-201 7h47"/>
+  </g>
+  <rect x="164" y="46" width="112" height="32" rx="16" fill="#050508"/>
+  <circle cx="259" cy="62" r="6" fill="#11141d"/>
+  <circle cx="260" cy="61" r="2" fill="#252946"/>
+  <text x="86" y="68" text-anchor="middle" font-size="16" font-weight="600">5G</text>
+  <path d="M302 68v-4h3v4zm5 0v-7h3v7zm5 0V58h3v10zm5 0V55h3v13z"/>
+  <path d="M325 59q9-8 18 0l-2 2q-7-6-14 0zm3 4q6-6 12 0l-2 2q-4-4-8 0zm3 3q3-3 6 0l-3 3z"/>
+  <rect x="348" y="56" width="23" height="12" rx="3" fill="none" stroke="white" opacity=".8"/>
+  <rect x="350" y="58" width="19" height="8" rx="1.5"/>
+  <path d="M373 60v4" stroke="white" stroke-width="2"/>
+  <g text-anchor="middle" font-weight="600">
+    <text x="220" y="122" font-size="17">3 → Neustrie · 08:10</text>
+    <text x="216" y="215" font-size="104" letter-spacing="-5">08:05</text>
+  </g>
+  <g font-weight="bold">
+    <text x="92" y="251" font-size="14">C6 → Hermeland</text>
+    <text x="92" y="273" font-size="16">08:12 · 08:22 · 08:32</text>
+    <text x="92" y="291" font-size="11">Couchant · MAJ 08:05</text>
+    <circle cx="313" cy="268" r="38" fill="white" opacity=".18"/>
+    <g text-anchor="middle" font-size="11">
+      <text x="313" y="257">Commerce</text>
+      <text x="313" y="271">1→Beau</text>
+      <text x="313" y="289" font-size="15">08:08</text>
+    </g>
+  </g>
+</svg>
