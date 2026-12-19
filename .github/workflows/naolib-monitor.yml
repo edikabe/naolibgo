@@ -1,0 +1,22 @@
+name: Naolib integration monitor
+
+on:
+  schedule:
+    - cron: "15 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run unit tests
+        run: node --test test/NaolibGo.test.js
+      - name: Check live Naolib services
+        run: node --test test/integration.test.js

@@ -1,0 +1,10 @@
+[tools]
+node = "lts"
+
+[tasks.test]
+description = "Run NaolibGo unit tests"
+run = "node --test test/NaolibGo.test.js"
+
+[tasks.test-integration]
+description = "Check live Naolib services"
+run = "node --test test/integration.test.js"
