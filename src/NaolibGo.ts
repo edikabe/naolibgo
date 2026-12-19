@@ -287,12 +287,12 @@ if (!profil || profil.toLowerCase() === "|menu") {
             );
     afficher = action >= 0 && action !== 1;
     try {
-      if (action === 1 && trajet) await Safari.open(await lienSuivi(trajet));
+      if (action === 1 && trajet) Safari.open(await lienSuivi(trajet));
       else if (action === 2) await modifier();
       else if (action === 3) await changerFond();
       else if (action === 4 && trajet) await renommer(trajet);
       else if (action === 6 && trajet)
-        await Safari.open(
+        Safari.open(
           "https://nantes-mobilite.fr/info-trafic?ligne=" +
             encodeURIComponent(trajet.line),
         );
@@ -322,6 +322,7 @@ if (!profil || profil.toLowerCase() === "|menu") {
       a.message = String(e);
       a.addAction("OK");
       await a.presentAlert();
+      afficher = true;
     }
   }
   if (afficher) {

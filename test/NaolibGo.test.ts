@@ -19,6 +19,8 @@ async function runScript(
   widgetParameter: string | null = "Travail",
   saved: Record<string, string> = { "monbus.nantes.v1.Travail": storedTrip },
   requests: string[] = [],
+  runsInWidget = true,
+  queryParameters: Record<string, string> = {},
 ): Promise<string[]> {
   const texts = [];
   class ListWidget {
@@ -33,6 +35,21 @@ async function runScript(
     }
     addSpacer() {}
     setPadding() {}
+    async presentSmall() {}
+  }
+  class Alert {
+    addTextField() {}
+    addAction() {}
+    addCancelAction() {}
+    async presentAlert() {
+      return 0;
+    }
+    async presentSheet() {
+      return 0;
+    }
+    textFieldValue() {
+      return "";
+    }
   }
   class Request {
     constructor(url: string) {
@@ -43,14 +60,16 @@ async function runScript(
     }
   }
   const context = {
-    config: { runsInWidget: true, widgetFamily: "small" },
-    args: { widgetParameter, queryParameters: {} },
+    config: { runsInWidget, widgetFamily: "small" },
+    args: { widgetParameter, queryParameters },
     Keychain: {
       contains: (key) => Object.hasOwn(saved, key),
       get: (key) => saved[key],
       set() {},
     },
     Request,
+    Alert,
+    Safari: { open() {} },
     ListWidget,
     Color: class {
       value: string;
@@ -87,6 +106,18 @@ test("requires a profile even when an old unnamed trip exists", async () => {
     assert.match(texts.join(" "), /paramètre/i);
     assert.deepEqual(requests, []);
   }
+});
+
+test("falls back to rendering the widget when opening live tracking fails", async () => {
+  const texts = await runScript(
+    null,
+    "",
+    { "monbus.nantes.v1.Travail": storedTrip },
+    [],
+    false,
+    { profil: "Travail", action: "suivi" },
+  );
+  assert.ok(texts.includes("Couchant"));
 });
 
 test("an unconfigured named profile asks for a trip without fetching departures", async () => {
