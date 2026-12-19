@@ -26,7 +26,7 @@ Pour configurer un widget indépendant, définissez son paramètre sur un nom de
 
 Les tests unitaires se lancent avec `mise run test` (Node.js LTS requis). Les tests d’intégration qui interrogent les services Naolib en direct se lancent avec `mise run test-integration`.
 
-GitHub Actions exécute ces vérifications chaque jour à 07:15 UTC et peut aussi être lancé manuellement depuis l’onglet Actions.
+GitHub Actions exécute ces vérifications automatiquement chaque jour ; elles peuvent aussi être lancées manuellement depuis l’onglet Actions.
 
 Les tests d’intégration dépendent du site `nantes-mobilite.fr` et nécessitent une connexion Internet ; une indisponibilité temporaire du site peut donc déclencher une alerte.
 
