@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 500" width="440" height="500" font-family="-apple-system, BlinkMacSystemFont, system-ui, sans-serif" fill="white">
-  <title>Trois profils NaolibGo sur un écran d’accueil</title>
+  <title>Trois profils NaolibGO sur un écran d’accueil</title>
   <desc>Exemples fictifs : deux petits widgets Pêche et Prune, puis un widget moyen Océan avec un horaire prévu marqué d’un astérisque.</desc>
   <defs>
     <linearGradient id="sky" x2="0" y2="1">

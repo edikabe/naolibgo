@@ -16,7 +16,7 @@ depends = ["transpile"]
 run = "sed 's/icon-color: green/icon-color: orange/' build/NaolibGo.js > \"$HOME/Library/Mobile Documents/iCloud~dk~simonbs~Scriptable/Documents/NaolibGo-testing.js\""
 
 [tasks.test]
-description = "Run NaolibGo unit tests"
+description = "Run NaolibGO unit tests"
 run = "npm test"
 
 [tasks.test-integration]

@@ -1,4 +1,4 @@
-# NaolibGo
+# NaolibGO
 
 ## Build
 
