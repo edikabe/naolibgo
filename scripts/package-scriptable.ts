@@ -12,7 +12,7 @@ if (!header) throw new Error("En-tête Scriptable non reconnu dans NaolibGo.js")
 const bundle = {
   always_run_in_app: false,
   icon: { color: header[1], glyph: header[2] },
-  name: "NaolibGo",
+  name: "NaolibGO",
   script: source.slice(header[0].length),
   share_sheet_inputs: [],
 };
