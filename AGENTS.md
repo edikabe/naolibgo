@@ -6,4 +6,4 @@ Modifier `src/NaolibGo.ts`. Pour compiler le JS seul ou produire le paquet parta
 
 ## Release GitHub
 
-Pour choisir le type de release (`minor` ou `major`), mettre à jour les versions ou publier sur GitHub, suivre la [skill de release](.agents/skills/release/SKILL.md).
+Pour choisir le type de release (`patch`, `minor` ou `major`), mettre à jour les versions ou publier sur GitHub, suivre la [skill de release](.agents/skills/release/SKILL.md).

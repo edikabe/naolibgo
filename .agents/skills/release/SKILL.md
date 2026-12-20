@@ -1,16 +1,17 @@
 ---
 name: release
-description: Préparer ou publier une release NaolibGO, choisir entre minor et major et aligner la version npm et le tag GitHub.
+description: Préparer ou publier une release NaolibGO, choisir entre patch, minor et major et aligner la version npm et le tag GitHub.
 ---
 
 # Release NaolibGO
 
 Depuis la racine du dépôt :
 
-1. Sur `main`, vérifier les changements à publier et lire la version dans `package.json`. Confirmer le type et la version cible avec l’utilisateur **avant** de modifier les fichiers. Il existe deux types de release :
+1. Sur `main`, vérifier les changements à publier et lire la version dans `package.json`. Confirmer le type et la version cible avec l’utilisateur **avant** de modifier les fichiers. Types de release :
 
    | Type | Nouvelle version | Exemple | Commande |
    | --- | --- | --- | --- |
+   | `patch` (corrective) | Incrémenter le troisième nombre | `1.2.3` → `1.2.4` | `npm version patch --no-git-tag-version` |
    | `minor` (mineure) | Incrémenter le deuxième nombre et remettre le patch à zéro | `1.2.3` → `1.3.0` | `npm version minor --no-git-tag-version` |
    | `major` (majeure) | Incrémenter le premier nombre et remettre mineure et patch à zéro | `1.2.3` → `2.0.0` | `npm version major --no-git-tag-version` |
 
